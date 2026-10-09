@@ -149,9 +149,39 @@
  */
 .woocommerce-account .woocommerce {
 	display: grid;
-	grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+	/* Fixed, not minmax(0,240px): that lets the column shrink to its
+	   content, and a short menu collapsed the sidebar to ~70px. */
+	grid-template-columns: 240px minmax(0, 1fr);
 	gap: var(--wp--preset--spacing--60);
 	align-items: start;
+}
+
+/* Placement is explicit rather than relying on child order.
+ *
+ * Woo emits more than the two panels as direct children — a notices
+ * wrapper, sometimes a greeting — and each of those takes a grid cell.
+ * That pushed the navigation and the content into different rows, which
+ * is why the dashboard looked broken while the logged-out view was fine.
+ *
+ * Anything that is not one of the two panels spans the full width, so it
+ * reads as a banner; the panels then auto-place side by side in the row
+ * after it, whatever the child count turns out to be.
+ */
+.woocommerce-account .woocommerce > * { grid-column: 1 / -1; }
+.woocommerce-account .woocommerce > .woocommerce-MyAccount-navigation { grid-column: 1; }
+.woocommerce-account .woocommerce > .woocommerce-MyAccount-content { grid-column: 2; }
+
+/* Woo's own layout stylesheet floats these and gives them percentage
+   widths — float:right/width:30% and float:left/width:68%. Inside a grid
+   column those percentages resolve against the track, so the sidebar came
+   out at 30% of 240px, about 70px wide. Cleared here; the grid owns the
+   columns now. The child combinator outranks Woo's two-class selector,
+   which loads after the theme stylesheet. */
+.woocommerce-account .woocommerce > .woocommerce-MyAccount-navigation,
+.woocommerce-account .woocommerce > .woocommerce-MyAccount-content {
+	float: none;
+	inline-size: auto;
+	width: auto;
 }
 /* Login and register have no navigation, so the grid would leave a gap. */
 .woocommerce-account:not(.logged-in) .woocommerce { display: block; }
