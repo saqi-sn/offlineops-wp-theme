@@ -506,6 +506,17 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 [dir="ltr"] .woocommerce-ordering select,
 [dir="ltr"] .wp-block-woocommerce-catalog-sorting select { background-position: right .8rem center; }
 
+/* The open option list is drawn by the OS and does not inherit the select's
+   font, so it fell back to a Latin system face and rendered Persian badly.
+   Setting it on the options themselves is what Chrome honours. */
+.woocommerce-ordering select option,
+.wp-block-woocommerce-catalog-sorting select option,
+.woocommerce select option,
+.hb-swatches + select option {
+	font-family: var(--wp--preset--font-family--sans);
+	font-size: var(--wp--preset--font-size--sm);
+}
+
 /* ---------- Mini cart on the cart and checkout pages ----------
  * Woo hides the button with visibility:hidden there. It still occupies its
  * space, so the header keeps a gap where a control used to be, which reads
