@@ -139,14 +139,21 @@
 .woocommerce-info .button,
 .woocommerce-message .button { margin-inline-start: auto; }
 
-/* ---------- My Account ---------- */
+/* ---------- My Account ----------
+ * Width comes from templates/page-my-account.html, whose post-content is
+ * alignwide — the account dashboard needs more room than contentSize, which
+ * is sized for prose. Doing it in the template avoids escaping the
+ * constrained layout with negative margins, where an explicit width plus two
+ * margins over-constrains the box and the browser puts all the expansion on
+ * one side.
+ */
 .woocommerce-account .woocommerce {
 	display: grid;
-	grid-template-columns: 220px minmax(0, 1fr);
+	grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
 	gap: var(--wp--preset--spacing--60);
 	align-items: start;
 }
-/* Login/register pages have no navigation, so they should not keep the gap. */
+/* Login and register have no navigation, so the grid would leave a gap. */
 .woocommerce-account:not(.logged-in) .woocommerce { display: block; }
 
 .woocommerce-MyAccount-navigation ul {
@@ -175,8 +182,18 @@
 	background: var(--wp--preset--color--primary);
 }
 
-.woocommerce-MyAccount-content { min-inline-size: 0; }
-.woocommerce-MyAccount-content > p:first-child { margin-block-start: 0; }
+/* min-inline-size:0 lets a grid item shrink below its content; without it a
+   wide order table would push the column out instead of scrolling. */
+.woocommerce-MyAccount-content {
+	min-inline-size: 0;
+	padding: var(--wp--preset--spacing--50);
+	background: var(--wp--preset--color--base);
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--lg);
+}
+.woocommerce-MyAccount-content > :first-child { margin-block-start: 0; }
+.woocommerce-MyAccount-content > :last-child { margin-block-end: 0; }
+.woocommerce-MyAccount-content p { max-inline-size: 62ch; }
 
 /* Login / register */
 .woocommerce-form-login,
@@ -294,6 +311,8 @@ h3#order_review_heading {
    form once country and address line 2 are removed. */
 @media (max-width: 781px) {
 	.woocommerce-checkout .col2-set { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
 	.woocommerce-account .woocommerce { grid-template-columns: 1fr; }
 }
 
