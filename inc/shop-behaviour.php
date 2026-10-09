@@ -152,8 +152,22 @@ add_action( 'wp_enqueue_scripts', 'hirbod_classic_shop_css', 25 );
  * Labels and header behaviour
  * ---------------------------------------------------------------------- */
 
-/** Woo's single-product badge says "تخفیف"; match the archive wording. */
+/**
+ * Sale badge.
+ *
+ * Dropped entirely on the single product page: the price there already
+ * shows the original struck through next to the new one, so the badge
+ * repeats what is directly below it and only crowds the gallery.
+ *
+ * Elsewhere the wording is unified to فروش ویژه — Woo's default says
+ * تخفیف, which did not match the archive badges. Archives are block-based
+ * and use woocommerce/product-sale-badge, so they do not pass through this
+ * filter at all; this covers any legacy loop that still does.
+ */
 function hirbod_sale_flash( string $html, $post = null, $product = null ): string {
+	if ( function_exists( 'is_product' ) && is_product() ) {
+		return '';
+	}
 	return '<span class="onsale">' . esc_html__( 'فروش ویژه', 'hirbod' ) . '</span>';
 }
 add_filter( 'woocommerce_sale_flash', 'hirbod_sale_flash', 10, 3 );
