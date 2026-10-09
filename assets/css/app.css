@@ -525,3 +525,41 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 .woocommerce-Price-currencySymbol {
 	margin-inline-start: .28em;
 }
+
+/* ---------- Add-to-cart busy state ----------
+ * Adding is two round trips — the POST, then the mini cart re-reading the
+ * Store API — so there is a real wait to cover. The button holds its width
+ * while the label is hidden, otherwise the layout jumps as it swaps.
+ */
+.single_add_to_cart_button.hb-is-loading,
+.wc-block-components-product-button .wc-block-components-product-button__button.hb-is-loading {
+	position: relative;
+	color: transparent !important;
+	pointer-events: none;
+}
+.single_add_to_cart_button.hb-is-loading::after,
+.wc-block-components-product-button__button.hb-is-loading::after {
+	content: "";
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
+	inline-size: 1.1rem;
+	block-size: 1.1rem;
+	margin-block-start: -.55rem;
+	margin-inline-start: -.55rem;
+	border: 2px solid currentColor;
+	border-top-color: var(--hb-on-primary, #fff);
+	border-radius: 50%;
+	/* currentColor is transparent above, so the ring reads as a single arc. */
+	border-inline-start-color: var(--hb-on-primary, #fff);
+	opacity: .9;
+	animation: hb-spin .6s linear infinite;
+}
+@keyframes hb-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+	.single_add_to_cart_button.hb-is-loading::after,
+	.wc-block-components-product-button__button.hb-is-loading::after {
+		animation-duration: 1.6s;
+	}
+}
