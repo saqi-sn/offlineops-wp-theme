@@ -292,44 +292,46 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 }
 .hb-slider__track::-webkit-scrollbar { display: none; }
 
+/* Image and caption share one grid cell. Stacking them this way avoids
+   absolute positioning and a negative z-index, which put the image behind
+   an ancestor's background and left the slide blank. */
 .hb-slider__slide {
 	position: relative;
 	flex: 0 0 100%;
 	scroll-snap-align: start;
-	min-block-size: clamp(320px, 52vw, 620px);
 	display: grid;
-	isolation: isolate;
+	grid-template-areas: "stack";
+	min-block-size: clamp(320px, 46vw, 560px);
 }
 .hb-slider__img {
-	position: absolute;
-	inset: 0;
-	z-index: -1;
+	grid-area: stack;
 	inline-size: 100%;
 	block-size: 100%;
 	object-fit: cover;
+	/* The slide is the only sizing authority; without this the intrinsic
+	   image height stretches short slides. */
+	min-block-size: 0;
 }
-
 .hb-slider__body {
+	grid-area: stack;
 	display: flex;
 	align-items: center;
+	justify-content: center;
 	padding: var(--wp--preset--spacing--60) var(--wp--custom--container--gutter);
+	/* Readable over any photograph without flattening the whole image. */
+	background: linear-gradient(to top, rgba(23,22,20,.45), rgba(23,22,20,.12));
 }
-.hb-slider__inner {
-	max-inline-size: 36rem;
-	margin-inline: auto;
-	text-align: center;
-	color: #fff;
-	/* Readable over any photograph without dimming the whole image. */
-	text-shadow: 0 1px 14px rgba(0,0,0,.42);
-}
+.hb-slider__inner { max-inline-size: 38rem; text-align: center; color: #fff; }
 .hb-slider__title {
 	font-size: var(--wp--preset--font-size--3xl);
 	line-height: 1.3;
 	margin: 0;
+	text-shadow: 0 1px 18px rgba(0,0,0,.35);
 }
 .hb-slider__text {
 	font-size: var(--wp--preset--font-size--lg);
 	margin-block-start: var(--wp--preset--spacing--30);
+	text-shadow: 0 1px 14px rgba(0,0,0,.35);
 }
 .hb-slider__cta {
 	display: inline-block;
@@ -354,18 +356,15 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	justify-content: center;
 }
 .hb-slider__arrow,
-.hb-slider__dot {
-	border: 0;
-	cursor: pointer;
-	padding: 0;
-	background: rgba(255,255,255,.55);
-}
+.hb-slider__dot { border: 0; cursor: pointer; padding: 0; background: rgba(255,255,255,.62); }
 .hb-slider__arrow {
+	position: relative;
 	inline-size: 2.25rem;
 	block-size: 2.25rem;
 	border-radius: 50%;
-	position: relative;
 }
+/* Physical borders plus an explicit RTL flip. Logical borders combined with
+   a rotation produced up/down chevrons once the document direction changed. */
 .hb-slider__arrow::before {
 	content: "";
 	position: absolute;
@@ -375,39 +374,11 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	block-size: .5rem;
 	border-top: 2px solid #171614;
 	border-right: 2px solid #171614;
-	transform: translate(50%, -50%) rotate(45deg);
 }
-.hb-slider__arrow[data-dir="prev"]::before { transform: translate(50%, -50%) rotate(-135deg); }
-[dir="rtl"] .hb-slider__arrow::before          { transform: translate(-50%, -50%) rotate(-135deg); }
+.hb-slider__arrow[data-dir="next"]::before { transform: translate(-50%, -50%) rotate(45deg); }
+.hb-slider__arrow[data-dir="prev"]::before { transform: translate(-50%, -50%) rotate(-135deg); }
+[dir="rtl"] .hb-slider__arrow[data-dir="next"]::before { transform: translate(-50%, -50%) rotate(-135deg); }
 [dir="rtl"] .hb-slider__arrow[data-dir="prev"]::before { transform: translate(-50%, -50%) rotate(45deg); }
-
-.hb-slider__dot {
-	border: 0;
-	cursor: pointer;
-	padding: 0;
-	background: rgba(255,255,255,.55);
-}
-.hb-slider__arrow {
-	inline-size: 2.25rem;
-	block-size: 2.25rem;
-	border-radius: 50%;
-	position: relative;
-}
-.hb-slider__arrow::before {
-	content: "";
-	position: absolute;
-	inset-block-start: 50%;
-	inset-inline-start: 50%;
-	inline-size: .55rem;
-	block-size: .55rem;
-	border-inline-start: 2px solid #171614;
-	border-block-start: 2px solid #171614;
-	/* Rotation is mirrored by the parent's direction, so one rule serves both. */
-	transform: translate(-50%, -50%) rotate(-45deg);
-}
-.hb-slider__arrow[data-dir="next"]::before { transform: translate(-50%, -50%) rotate(135deg); }
-[dir="rtl"] .hb-slider__arrow::before { transform: translate(50%, -50%) rotate(135deg); }
-[dir="rtl"] .hb-slider__arrow[data-dir="next"]::before { transform: translate(50%, -50%) rotate(-45deg); }
 
 .hb-slider__dot {
 	inline-size: .55rem;
@@ -420,14 +391,12 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	border-radius: var(--wp--custom--radius--pill);
 	background: #fff;
 }
-
 .hb-slider--empty {
 	padding: var(--wp--preset--spacing--60);
 	text-align: center;
 	background: var(--wp--preset--color--surface);
 	color: var(--wp--preset--color--muted);
 }
-
 @media (prefers-reduced-motion: reduce) {
 	.hb-slider__track { scroll-behavior: auto; }
 	.hb-slider__dot { transition: none; }
