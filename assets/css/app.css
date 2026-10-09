@@ -1,0 +1,81 @@
+/*
+ * Hirbod — what theme.json cannot express.
+ * Design tokens stay in theme.json; this file holds motion and the few
+ * components blocks don't cover. Logical properties throughout, so the
+ * layout flips correctly if the site is ever set to RTL.
+ */
+
+/* ---------- Scroll reveal ---------- */
+[data-reveal] {
+	opacity: 0;
+	transform: translateY(14px);
+	transition:
+		opacity   var(--wp--custom--transition--slow) var(--wp--custom--transition--ease),
+		transform var(--wp--custom--transition--slow) var(--wp--custom--transition--ease);
+	will-change: opacity, transform;
+}
+[data-reveal].is-visible {
+	opacity: 1;
+	transform: none;
+}
+[data-reveal="fade"]  { transform: none; }
+[data-reveal="left"]  { transform: translateX(-18px); }
+[data-reveal="right"] { transform: translateX(18px); }
+[data-reveal="scale"] { transform: scale(.97); }
+
+/* Motion is decoration: strip it when asked, and never hide content. */
+@media (prefers-reduced-motion: reduce) {
+	[data-reveal] {
+		opacity: 1 !important;
+		transform: none !important;
+		transition: none !important;
+	}
+	html { scroll-behavior: auto !important; }
+}
+
+/* ---------- Site chrome ---------- */
+.hb-logo img {
+	width: var(--hb-logo-width, 150px);
+	height: auto;
+	display: block;
+}
+
+.hb-announce {
+	background: var(--wp--preset--color--contrast);
+	color: var(--wp--preset--color--base);
+	text-align: center;
+	font-size: var(--wp--preset--font-size--xs);
+	padding-block: .6rem;
+	padding-inline: var(--wp--custom--container--gutter);
+}
+.hb-announce a { color: inherit; text-decoration: underline; }
+
+/* ---------- Product cards ---------- */
+.wc-block-product-template li.wc-block-product {
+	transition: transform var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
+}
+@media (hover: hover) {
+	.wc-block-product-template li.wc-block-product:hover {
+		transform: translateY(-3px);
+	}
+}
+.wc-block-components-product-image img {
+	border-radius: var(--wp--custom--radius--md);
+}
+
+/* ---------- Accessibility ---------- */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+	outline: 2px solid var(--wp--preset--color--primary);
+	outline-offset: 2px;
+	border-radius: var(--wp--custom--radius--sm);
+}
+
+.skip-link:not(:focus) {
+	position: absolute !important;
+	width: 1px; height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+html { scroll-behavior: smooth; }

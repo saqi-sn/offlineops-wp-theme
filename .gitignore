@@ -1,0 +1,15 @@
+# Dependencies / build
+node_modules/
+vendor/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Never commit site data — the theme is the only versioned artifact
+*.sql
+*.sql.gz

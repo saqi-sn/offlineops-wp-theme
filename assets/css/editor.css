@@ -1,0 +1,8 @@
+/*
+ * Editor-only styles. Reveal animations are disabled here so the client can
+ * see and click content that would otherwise start invisible.
+ */
+.editor-styles-wrapper [data-reveal] {
+	opacity: 1 !important;
+	transform: none !important;
+}
