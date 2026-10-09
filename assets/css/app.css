@@ -162,10 +162,20 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
  * is running (.hb-has-swatches), so the page degrades to working dropdowns
  * if that script fails to load.
  */
-.hb-has-swatches .variations select,
-.hb-has-swatches .variations .hb-swatches + select {
+.hb-has-swatches .variations td.value { position: relative; }
+
+/* Pin the hidden select to its container. Without an explicit inset an
+   absolutely positioned box keeps its static position, which under RTL landed
+   it outside the viewport and gave the whole page horizontal scroll. */
+.hb-has-swatches .variations select {
 	position: absolute !important;
-	width: 1px; height: 1px;
+	inset-inline-start: 0;
+	inset-block-start: 0;
+	inline-size: 1px !important;
+	block-size: 1px !important;
+	margin: -1px !important;
+	padding: 0 !important;
+	border: 0 !important;
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
@@ -248,3 +258,21 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 @media (prefers-reduced-motion: reduce) {
 	.wp-block-columns > .hb-reveal { transition-delay: 0s !important; }
 }
+
+/* ---------- Product gallery, RTL containment ----------
+ * Woo's gallery is FlexSlider, which lays slides out side by side and offsets
+ * the track with a transform. Under RTL that track sits to the left of its
+ * container, and the zoom overlay is positioned from the wrong edge; both
+ * escape the layout and give the page horizontal scroll. Clip them at the
+ * container instead of hiding overflow on <body>, which would mask the cause.
+ */
+.woocommerce-product-gallery,
+.woocommerce-product-gallery .flex-viewport {
+	overflow: hidden;
+	max-inline-size: 100%;
+}
+.woocommerce-product-gallery__wrapper { max-inline-size: 100%; }
+.woocommerce-product-gallery img { max-inline-size: 100%; height: auto; }
+/* The zoom plugin injects an absolutely positioned clone at page scale. */
+.woocommerce-product-gallery img.zoomImg { max-inline-size: none; }
+.woocommerce-product-gallery__image { position: relative; overflow: hidden; }
