@@ -444,3 +444,15 @@ h3#order_review_heading {
 	box-shadow: var(--wp--preset--shadow--sm);
 }
 .woocommerce-cart table.shop_table { border: 0; }
+
+/* Auth form submits span the field width.
+ * Woo puts the submit in a .form-row alongside a hidden nonce and the
+ * "remember me" label; as a flex item it sized to content and sat 16px
+ * short of the inputs above, misaligned on one edge. Scoped to the auth
+ * forms so buttons that should stay inline — applying a coupon, for
+ * instance — are untouched. */
+.woocommerce-form-login button[type="submit"],
+.woocommerce-form-register button[type="submit"],
+.woocommerce-ResetPassword button[type="submit"] {
+	inline-size: 100%;
+}
