@@ -15,13 +15,6 @@ So this is not "add pages to the menu"; it is "create the pages the menu
 already promises". Match the existing slugs the menu points at, or update
 the menu to match what you create — check **Appearance → Menus** first.
 
-**Before you judge anything visually:** a plugin is currently stripping
-`theme.json` out of the front end, so the whole site renders unstyled (Times
-New Roman, no tokens). Full detail in `HANDOFF-design-fixes.md`. In short:
-Admin and Site Enhancements → "disable frontend block styles" deregisters
-`global-styles`. Turn it off, or you will be designing against a broken
-baseline.
-
 ## Environment
 
 - **LocalWP site `hirbod`** → `hirbod.local`. Theme at

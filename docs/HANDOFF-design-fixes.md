@@ -5,40 +5,6 @@ handed to a client. You are picking up mid-build.
 
 ---
 
-## ⚠️ Read this first — the site is currently unstyled
-
-**A plugin is stripping `theme.json` out of the front end.** Fix this before
-judging anything visual, or you will chase layout bugs that do not exist.
-
-Plugin: **Admin and Site Enhancements (ASE)** → its "Disable Gutenberg /
-disable frontend block styles" option. In
-`plugins/admin-site-enhancements/classes/class-disable-gutenberg.php` it runs:
-
-```php
-foreach ( $wp_styles->queue as $handle ) {
-    if ( false !== strpos( $handle, 'wp-block' ) ) { wp_dequeue_style( $handle ); wp_deregister_style( $handle ); }
-}
-wp_dequeue_style( 'core-block-supports' );
-wp_dequeue_style( 'global-styles' );   // theme.json
-wp_deregister_style( 'global-styles' );
-wp_dequeue_style( 'wp-block-library' );
-```
-
-That removes theme.json's generated CSS, core block-supports, and every block
-stylesheet. Confirmed symptoms: `#global-styles-inline-css` absent from the
-page, `--wp--preset--font-family--sans` and
-`--wp--style--global--content-size` unset, `body` rendering in Times New Roman.
-
-**Action:** turn that ASE option off. It is fundamentally incompatible with a
-block theme — this theme's entire design system is theme.json. If the client
-wants the performance win, the correct lever is per-block style loading, not
-deregistering global styles.
-
-Once it is off, re-check every visual complaint before acting on it. Several
-may simply disappear.
-
----
-
 ## Environment
 
 - **LocalWP site `hirbod`** → `hirbod.local`, PHP 8.2.29, MySQL 8, nginx.
@@ -124,6 +90,14 @@ header group and an inner display block, and they declare
 `ancestor: woocommerce/product-filters`. Written self-closing they register
 and emit nothing.
 
+**7. Admin and Site Enhancements can delete the design system.** Its
+"disable frontend block styles" option deregisters `global-styles`,
+`core-block-supports` and every `wp-block-*` stylesheet — which removes
+theme.json from the front end. The tell is `#global-styles-inline-css`
+missing from the page and `body` falling back to Times New Roman. It is
+fundamentally incompatible with a block theme; leave it off. If the client
+wants the performance win, the lever is per-block style loading.
+
 **RTL specifically:** anything touching `offsetLeft`, `scrollLeft`, `float`,
 percentage widths, or `transform` rotation needs checking in RTL. Under RTL
 the first flex item sits at the right and `scrollLeft` starts at 0 and runs
@@ -134,20 +108,19 @@ a measured delta instead.
 
 ## Open issues
 
-1. **Global styles stripped by ASE** — above. Blocks everything else.
-2. **Category filters render but are hidden.** Woo adds
+1. **Category filters render but are hidden.** Woo adds
    `wc-block-product-filter--hidden` when a filter has nothing to offer, and
    those counts come from `wc_product_attributes_lookup` /
    `wc_product_meta_lookup`. The seeder created products programmatically, so
    those tables were never populated. Fix: **Tools → Hirbod demo data →
    "Rebuild Woo lookup tables"**. Added but *not yet verified*.
-3. **23× HTTP 404 on the home page.** Not identified — they fall outside the
+2. **23× HTTP 404 on the home page.** Not identified — they fall outside the
    browser's request buffer. Likely a missing asset.
-4. **Checkout card layout never seen with a populated cart at desktop width**
+3. **Checkout card layout never seen with a populated cart at desktop width**
    by me; reasoned from markup and measured, not eyeballed.
-5. **GitHub push does not work.** None of the seven SSH keys on the machine
+4. **GitHub push does not work.** None of the seven SSH keys on the machine
    authenticate against the account. Repo is local-only; all work is committed.
-6. **Menu links to pages that do not exist** — "درباره هیربد" and "تماس با ما".
+5. **Menu links to pages that do not exist** — "درباره هیربد" and "تماس با ما".
    See the other handoff.
 
 ## Before launch
