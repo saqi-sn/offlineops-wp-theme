@@ -346,51 +346,83 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	text-shadow: none;
 }
 
-.hb-slider__nav {
+/* display:contents so the arrows and dots position against .hb-slider
+   itself rather than this wrapper — arrows at the sides, dots at the
+   bottom, instead of all four crowded into one cluster. */
+.hb-slider__nav { display: contents; }
+
+.hb-slider__arrow {
+	position: absolute;
+	inset-block-start: 50%;
+	transform: translateY(-50%);
+	inline-size: 2.75rem;
+	block-size: 2.75rem;
+	display: grid;
+	place-items: center;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, .92);
+	box-shadow: 0 2px 10px rgba(23, 22, 20, .18);
+	cursor: pointer;
+	opacity: .85;
+	transition:
+		opacity var(--wp--custom--transition--fast) var(--wp--custom--transition--ease),
+		background var(--wp--custom--transition--fast) var(--wp--custom--transition--ease);
+}
+.hb-slider__arrow[data-dir="prev"] { inset-inline-start: var(--wp--custom--container--gutter); }
+.hb-slider__arrow[data-dir="next"] { inset-inline-end: var(--wp--custom--container--gutter); }
+@media (hover: hover) {
+	.hb-slider__arrow:hover { opacity: 1; background: #fff; }
+}
+.hb-slider__arrow:focus-visible { opacity: 1; background: #fff; }
+
+/* Physical borders plus an explicit RTL flip. Logical borders combined
+   with a rotation produced up/down chevrons once direction changed. */
+.hb-slider__arrow::before {
+	content: "";
+	inline-size: .56rem;
+	block-size: .56rem;
+	border-top: 2px solid #171614;
+	border-right: 2px solid #171614;
+	/* Nudge toward the point so the glyph looks optically centred. */
+	margin-inline-start: -.16rem;
+}
+.hb-slider__arrow[data-dir="next"]::before { transform: rotate(45deg); }
+.hb-slider__arrow[data-dir="prev"]::before { transform: rotate(-135deg); margin-inline: .16rem 0; }
+[dir="rtl"] .hb-slider__arrow[data-dir="next"]::before { transform: rotate(-135deg); margin-inline: .16rem 0; }
+[dir="rtl"] .hb-slider__arrow[data-dir="prev"]::before { transform: rotate(45deg); margin-inline: 0 .16rem; }
+
+.hb-slider__dots {
 	position: absolute;
 	inset-block-end: var(--wp--preset--spacing--40);
 	inset-inline: 0;
 	display: flex;
-	gap: .75rem;
+	gap: .4rem;
 	align-items: center;
 	justify-content: center;
 }
-.hb-slider__arrow,
-.hb-slider__dot { border: 0; cursor: pointer; padding: 0; background: rgba(255,255,255,.62); }
-.hb-slider__arrow {
-	position: relative;
-	inline-size: 2.25rem;
-	block-size: 2.25rem;
-	border-radius: 50%;
-}
-/* Physical borders plus an explicit RTL flip. Logical borders combined with
-   a rotation produced up/down chevrons once the document direction changed. */
-.hb-slider__arrow::before {
-	content: "";
-	position: absolute;
-	inset-block-start: 50%;
-	inset-inline-start: 50%;
+.hb-slider__dot {
 	inline-size: .5rem;
 	block-size: .5rem;
-	border-top: 2px solid #171614;
-	border-right: 2px solid #171614;
-}
-.hb-slider__arrow[data-dir="next"]::before { transform: translate(-50%, -50%) rotate(45deg); }
-.hb-slider__arrow[data-dir="prev"]::before { transform: translate(-50%, -50%) rotate(-135deg); }
-[dir="rtl"] .hb-slider__arrow[data-dir="next"]::before { transform: translate(-50%, -50%) rotate(-135deg); }
-[dir="rtl"] .hb-slider__arrow[data-dir="prev"]::before { transform: translate(-50%, -50%) rotate(45deg); }
-
-.hb-slider__dot {
-	inline-size: .55rem;
-	block-size: .55rem;
+	padding: 0;
+	border: 0;
 	border-radius: 50%;
-	transition: inline-size var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
+	background: rgba(255, 255, 255, .55);
+	box-shadow: 0 1px 3px rgba(23, 22, 20, .25);
+	cursor: pointer;
+	transition: inline-size var(--wp--custom--transition--base) var(--wp--custom--transition--ease),
+	            background var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
 }
 .hb-slider__dot.is-active {
-	inline-size: 1.6rem;
+	inline-size: 1.75rem;
 	border-radius: var(--wp--custom--radius--pill);
 	background: #fff;
 }
+
+@media (max-width: 600px) {
+	.hb-slider__arrow { inline-size: 2.25rem; block-size: 2.25rem; }
+}
+
 .hb-slider--empty {
 	padding: var(--wp--preset--spacing--60);
 	text-align: center;

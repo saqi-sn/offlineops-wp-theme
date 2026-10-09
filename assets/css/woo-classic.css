@@ -563,3 +563,26 @@ h3#order_review_heading {
 		grid-column: 1 / -1;
 	}
 }
+
+/* Woo's block-theme compatibility sheet caps the shop pages at 1000px:
+ *
+ *   .woocommerce-account main .woocommerce,
+ *   .woocommerce-cart main .woocommerce,
+ *   .woocommerce-checkout main .woocommerce,
+ *   ... .wp-block-post-title { max-width: 1000px }
+ *
+ * Inside our 1240px alignwide column that left a 240px gap on the inline
+ * end, which read as the page being off-centre — the column itself measured
+ * dead centre, and the header lined up with the column rather than the
+ * content. Released so the page layout decides the width, as it does
+ * everywhere else in the theme. Prefixed with body to clear Woo's 0-2-1
+ * specificity; its stylesheet loads after the theme's.
+ */
+body.woocommerce-account main .woocommerce,
+body.woocommerce-cart main .woocommerce,
+body.woocommerce-checkout main .woocommerce,
+body.woocommerce-account .wp-block-post-title,
+body.woocommerce-cart .wp-block-post-title,
+body.woocommerce-checkout .wp-block-post-title {
+	max-width: none;
+}

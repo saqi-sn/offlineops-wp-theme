@@ -66,6 +66,20 @@ function hirbod_render_slider( array $attrs = array() ): string {
 	$autoplay = ! empty( $attrs['autoplay'] );
 	$multi    = count( $slides ) > 1;
 
+	// Enqueued here, not on wp_enqueue_scripts behind has_block(): that
+	// checks the current post's content, and this block lives in a
+	// template, so the condition never matched and the slider shipped
+	// without its script — rendering correctly but doing nothing.
+	if ( $multi ) {
+		wp_enqueue_script(
+			'hirbod-slider',
+			HIRBOD_URI . '/assets/js/slider.js',
+			array(),
+			HIRBOD_VERSION,
+			array( 'strategy' => 'defer', 'in_footer' => true )
+		);
+	}
+
 	// A dynamic block does not get its align class for free: the wrapper
 	// attributes have to be emitted by the callback, or alignfull is dropped
 	// and the slider renders at content width.
@@ -204,17 +218,4 @@ function hirbod_render_category_tiles( array $attrs = array() ): string {
 	return $out . '</div>';
 }
 
-/** Slider assets, only when the block is actually on the page. */
-function hirbod_slider_assets(): void {
-	if ( ! has_block( 'hirbod/slider' ) ) {
-		return;
-	}
-	wp_enqueue_script(
-		'hirbod-slider',
-		HIRBOD_URI . '/assets/js/slider.js',
-		array(),
-		HIRBOD_VERSION,
-		array( 'strategy' => 'defer', 'in_footer' => true )
-	);
-}
-add_action( 'wp_enqueue_scripts', 'hirbod_slider_assets', 20 );
+

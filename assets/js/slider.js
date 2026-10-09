@@ -29,10 +29,18 @@
 			stopped = false,
 			DELAY = 6000;
 
+		// Scroll by the measured gap between the target slide and the track,
+		// rather than to an absolute offsetLeft. offsetLeft assumes a
+		// left-to-right origin; under RTL the first slide sits at the right
+		// and scrollLeft starts at 0 and goes negative, so the absolute form
+		// computed 0 and the track never moved. A relative scroll is correct
+		// in both directions.
 		function goTo( i, smooth ) {
 			index = ( i + slides.length ) % slides.length;
-			track.scrollTo( {
-				left: slides[ index ].offsetLeft - track.offsetLeft,
+			var delta = slides[ index ].getBoundingClientRect().left -
+			            track.getBoundingClientRect().left;
+			track.scrollBy( {
+				left: delta,
 				behavior: ( smooth && ! reduced ) ? 'smooth' : 'auto'
 			} );
 			paint();
@@ -85,10 +93,13 @@
 		track.addEventListener( 'scroll', function () {
 			clearTimeout( scrollTimer );
 			scrollTimer = setTimeout( function () {
-				var nearest = 0,
+				// Same reasoning as goTo: compare rendered positions, which
+				// are direction-agnostic, not offsetLeft against scrollLeft.
+				var trackLeft = track.getBoundingClientRect().left,
+					nearest = 0,
 					best = Infinity;
 				slides.forEach( function ( s, i ) {
-					var d = Math.abs( ( s.offsetLeft - track.offsetLeft ) - track.scrollLeft );
+					var d = Math.abs( s.getBoundingClientRect().left - trackLeft );
 					if ( d < best ) {
 						best = d;
 						nearest = i;
