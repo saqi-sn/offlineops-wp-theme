@@ -6,6 +6,7 @@
  */
 
 /* ---------- Scroll reveal ---------- */
+.hb-reveal,
 [data-reveal] {
 	opacity: 0;
 	transform: translateY(14px);
@@ -14,6 +15,7 @@
 		transform var(--wp--custom--transition--slow) var(--wp--custom--transition--ease);
 	will-change: opacity, transform;
 }
+.hb-reveal.is-visible,
 [data-reveal].is-visible {
 	opacity: 1;
 	transform: none;
@@ -25,6 +27,7 @@
 
 /* Motion is decoration: strip it when asked, and never hide content. */
 @media (prefers-reduced-motion: reduce) {
+	.hb-reveal,
 	[data-reveal] {
 		opacity: 1 !important;
 		transform: none !important;
@@ -79,3 +82,77 @@
 }
 
 html { scroll-behavior: smooth; }
+
+/* ---------- Variable products ----------
+ * Woo renders the variation form as a legacy <table>, outside the block
+ * system, so theme.json tokens cannot style it. Done here instead, using
+ * logical properties so it mirrors correctly in RTL.
+ */
+.variations {
+	width: 100%;
+	border-collapse: collapse;
+	margin-block: var(--wp--preset--spacing--40);
+}
+.variations tr { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.variations tr + tr { margin-block-start: var(--wp--preset--spacing--30); }
+
+.variations th.label {
+	flex: 0 0 auto;
+	min-inline-size: 5.5rem;
+	text-align: start;
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 500;
+}
+.variations td.value { flex: 1 1 12rem; }
+
+.variations select {
+	inline-size: 100%;
+	padding-block: .6rem;
+	padding-inline: .9rem;
+	font-family: inherit;
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--contrast);
+	background: var(--wp--preset--color--base);
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--md);
+	transition: border-color var(--wp--custom--transition--fast) var(--wp--custom--transition--ease);
+}
+.variations select:focus {
+	border-color: var(--wp--preset--color--primary);
+	outline: none;
+}
+
+.reset_variations {
+	display: inline-block;
+	margin-block-start: .5rem;
+	font-size: var(--wp--preset--font-size--xs);
+	color: var(--wp--preset--color--muted);
+}
+/* Woo toggles this link's visibility inline; don't fight it when hidden. */
+.reset_variations[style*="visibility: hidden"] { display: none; }
+
+.woocommerce-variation-price {
+	font-size: var(--wp--preset--font-size--lg);
+	font-weight: 700;
+	margin-block: var(--wp--preset--spacing--30);
+}
+.woocommerce-variation-availability { font-size: var(--wp--preset--font-size--sm); }
+.woocommerce-variation-availability .out-of-stock { color: var(--wp--preset--color--sale); }
+
+/* Quantity + add-to-cart sit on one line. */
+form.cart { display: flex; flex-wrap: wrap; gap: .75rem; align-items: stretch; }
+form.cart .quantity input[type="number"] {
+	inline-size: 5rem;
+	padding-block: .7rem;
+	text-align: center;
+	font-family: inherit;
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--md);
+}
+form.cart button[type="submit"] { flex: 1 1 12rem; }
+
+/* ---------- Brand-coloured surfaces ----------
+ * on-primary is computed from the brand colour's luminance, so a pale brand
+ * colour still gets readable text.
+ */
+.has-primary-background-color { color: var(--hb-on-primary); }
