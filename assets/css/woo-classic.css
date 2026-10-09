@@ -500,3 +500,66 @@ h3#order_review_heading {
 .woocommerce-ResetPassword button[type="submit"] {
 	inline-size: 100%;
 }
+
+/* =========================================================================
+ * Checkout — robustness fixes
+ * ====================================================================== */
+
+/* Woo injects a .woocommerce-NoticeGroup into form.checkout on validation
+ * failure. As an unplaced grid item it claimed a column, which shunted the
+ * summary out and made the whole page appear to jump on error. Anything
+ * that is not one of the two panels spans the full width instead, so the
+ * layout is identical with and without an error. */
+.woocommerce-checkout form.checkout > * { grid-column: 1 / -1; }
+.woocommerce-checkout form.checkout > #customer_details { grid-column: 1; }
+.woocommerce-checkout form.checkout > #order_review { grid-column: 2; }
+
+/* Woo floats the paired rows and gives them width:47%. Inside a grid track
+ * that resolves against the track, so a 239px column produced a 113px
+ * field. The grid owns the columns; clear Woo's sizing. */
+.woocommerce-checkout .woocommerce-billing-fields__field-wrapper > .form-row,
+.woocommerce-checkout .woocommerce-shipping-fields__field-wrapper > .form-row,
+.woocommerce-checkout .woocommerce-additional-fields__field-wrapper > .form-row {
+	float: none;
+	inline-size: auto;
+	width: auto;
+}
+
+/* Country stays in the DOM so Woo's address JS and Persian WooCommerce's
+ * province/city cascade still have a country to read; it is only hidden.
+ * Not display:none — some scripts skip fields with no layout box. */
+.woocommerce-checkout .hb-hidden-field,
+.woocommerce-account .hb-hidden-field,
+.woocommerce-checkout #billing_country_field,
+.woocommerce-checkout #shipping_country_field,
+.woocommerce-account #billing_country_field,
+.woocommerce-account #shipping_country_field {
+	position: absolute !important;
+	inline-size: 1px;
+	block-size: 1px;
+	margin: -1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Province and city sit side by side. Persian WooCommerce rewrites their
+ * classes to form-row-wide, so the pairing is done by id here rather than
+ * fought for in PHP — it is presentation, and the DOM order is already
+ * correct from the field reordering. */
+.woocommerce-checkout #billing_state_field,
+.woocommerce-checkout #billing_city_field,
+.woocommerce-checkout #shipping_state_field,
+.woocommerce-checkout #shipping_city_field {
+	grid-column: auto;
+}
+@media (max-width: 600px) {
+	.woocommerce-checkout #billing_state_field,
+	.woocommerce-checkout #billing_city_field,
+	.woocommerce-checkout #shipping_state_field,
+	.woocommerce-checkout #shipping_city_field {
+		grid-column: 1 / -1;
+	}
+}

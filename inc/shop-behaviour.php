@@ -46,28 +46,56 @@ add_filter( 'woocommerce_variable_sale_price_html', 'hirbod_variable_from_price'
  * ---------------------------------------------------------------------- */
 
 /**
- * Drop the country field.
+ * Checkout field adjustments.
  *
- * The store ships within Iran only, so asking is friction. The field is
- * removed rather than hidden with CSS, so it cannot be submitted with
- * another value, and the country is forced server-side below.
+ * The country field is kept in the DOM and hidden with CSS rather than
+ * unset. Woo's address JS — and Persian WooCommerce's province/city
+ * cascade — read the selected country to decide which locale rules and
+ * state list apply; removing the field takes that input away and the
+ * dependent selects stop behaving. It is locked to IR below, so a hidden
+ * field cannot be used to pick another country.
+ *
+ * Address line 2 is still removed outright: nothing depends on it, and an
+ * optional field costs the shopper a decision on every order.
+ *
+ * Province is ordered before city, which is how an Iranian address is
+ * given and the order the cascade fills them in.
  */
 function hirbod_remove_country_field( array $fields ): array {
 	unset(
-		$fields['billing']['billing_country'],
-		$fields['shipping']['shipping_country'],
-		// Second address line: almost never used here, and an optional field
-		// still costs the shopper a decision on every checkout.
 		$fields['billing']['billing_address_2'],
 		$fields['shipping']['shipping_address_2']
 	);
+
+	foreach ( array( 'billing', 'shipping' ) as $group ) {
+		if ( isset( $fields[ $group ][ $group . '_country' ] ) ) {
+			$fields[ $group ][ $group . '_country' ]['class'][] = 'hb-hidden-field';
+		}
+
+		// Province before city — the order an Iranian address is given, and
+		// the order the dependent selects fill in.
+		//
+		// This has to be done with 'priority', not by reordering the array:
+		// WC_Checkout::set_checkout_fields() runs a uasort over priority
+		// immediately after this filter, so any key order set here is thrown
+		// away. Changing the DOM order rather than using CSS keeps tab order
+		// and screen-reader order matching what is on screen.
+		if ( isset( $fields[ $group ][ $group . '_state' ] ) ) {
+			$fields[ $group ][ $group . '_state' ]['priority'] = 70;
+		}
+		if ( isset( $fields[ $group ][ $group . '_city' ] ) ) {
+			$fields[ $group ][ $group . '_city' ]['priority'] = 75;
+		}
+	}
 	return $fields;
 }
-add_filter( 'woocommerce_checkout_fields', 'hirbod_remove_country_field', 99 );
+// Priority 9999: Persian WooCommerce rewrites classes and priorities on
+// this same filter, and at 99 our changes were being overwritten.
+add_filter( 'woocommerce_checkout_fields', 'hirbod_remove_country_field', 9999 );
 
 /** Same for the address forms in My Account. */
 function hirbod_remove_country_address_field( array $fields ): array {
-	unset( $fields['country'], $fields['address_2'] );
+	unset( $fields['address_2'] );
 	return $fields;
 }
 add_filter( 'woocommerce_default_address_fields', 'hirbod_remove_country_address_field', 99 );
@@ -173,3 +201,28 @@ function hirbod_sale_flash( string $html, $post = null, $product = null ): strin
 add_filter( 'woocommerce_sale_flash', 'hirbod_sale_flash', 10, 3 );
 
 
+
+/**
+ * Province before city, set where Woo actually sorts address fields.
+ *
+ * WC_Countries::get_address_fields() applies woocommerce_{type}_fields and
+ * sorts by priority there; WC_Checkout then sorts again after
+ * woocommerce_checkout_fields. Setting it in both places means the order
+ * holds whichever path builds the form — checkout, or the address editor
+ * in My Account, which never goes through the checkout filter at all.
+ */
+function hirbod_address_field_order( array $fields ): array {
+	foreach ( array( 'state', 'city' ) as $i => $key ) {
+		// Match whichever key shape this filter hands us: the address-field
+		// filters use bare keys, the checkout filter prefixes them.
+		foreach ( array( $key, 'billing_' . $key, 'shipping_' . $key ) as $candidate ) {
+			if ( isset( $fields[ $candidate ] ) ) {
+				$fields[ $candidate ]['priority'] = 70 + ( $i * 5 );
+			}
+		}
+	}
+	return $fields;
+}
+add_filter( 'woocommerce_billing_fields', 'hirbod_address_field_order', 9999 );
+add_filter( 'woocommerce_shipping_fields', 'hirbod_address_field_order', 9999 );
+add_filter( 'woocommerce_default_address_fields', 'hirbod_address_field_order', 9999 );
