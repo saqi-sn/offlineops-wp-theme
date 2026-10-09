@@ -54,9 +54,16 @@ add_action( 'after_setup_theme', 'hirbod_setup' );
  */
 function hirbod_assets(): void {
 	wp_enqueue_style(
+		'hirbod-fonts',
+		HIRBOD_URI . '/assets/css/fonts.css',
+		array(),
+		HIRBOD_VERSION
+	);
+
+	wp_enqueue_style(
 		'hirbod-app',
 		HIRBOD_URI . '/assets/css/app.css',
-		array(),
+		array( 'hirbod-fonts' ),
 		HIRBOD_VERSION
 	);
 

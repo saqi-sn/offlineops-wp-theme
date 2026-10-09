@@ -1,0 +1,14 @@
+/*
+ * Vazirmatn, self-hosted.
+ *
+ * Self-hosting is not optional here: Google Fonts is unreliable from inside
+ * Iran, so a CDN reference would leave the client's site rendering in a
+ * fallback for many of its visitors. One variable file covers 100-900.
+ */
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("../fonts/Vazirmatn-var.woff2") format("woff2-variations");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
