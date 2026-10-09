@@ -474,13 +474,6 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 [dir="ltr"] .woocommerce-ordering select,
 [dir="ltr"] .wp-block-woocommerce-catalog-sorting select { background-position: right .8rem center; }
 
-/* ---------- Price / currency ----------
- * Woo emits the currency symbol with no separation; in Persian the amount
- * and "تومان" ran together. bdi keeps the number's own direction intact.
- */
-.woocommerce-Price-amount bdi { unicode-bidi: isolate; }
-.woocommerce-Price-currencySymbol { margin-inline-start: .3em; }
-
 /* ---------- Static mini-cart stand-in (cart / checkout pages) ---------- */
 .hb-minicart-static {
 	display: inline-flex;
@@ -508,4 +501,27 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	text-align: center;
 	border-radius: var(--wp--custom--radius--pill);
 	background: var(--wp--preset--color--line);
+}
+
+/* ---------- Price direction ----------
+ * Woo wraps amounts in <bdi>, whose UA style is unicode-bidi: isolate with
+ * dir=auto. Persian WooCommerce rewrites the displayed price and drops that
+ * wrapper, but the variation price is injected from pre-generated JSON and
+ * keeps it — so two prices on the same page were resolved under different
+ * bidi rules and came out in opposite orders.
+ *
+ * The amount is always Persian digits plus "تومان" inside an RTL document,
+ * so there is no mixed-direction hazard for the isolation to protect
+ * against. Letting it flow with the paragraph makes every price agree.
+ */
+.woocommerce-Price-amount bdi {
+	unicode-bidi: normal;
+}
+
+/* Woo's &nbsp; sits between amount and symbol logically, but bidi reordering
+   moves it to the outer edge, so the two run together. An inline-start margin
+   on the symbol puts the gap where it is actually seen, in em so it scales
+   with whatever size the price is rendered at. */
+.woocommerce-Price-currencySymbol {
+	margin-inline-start: .28em;
 }
