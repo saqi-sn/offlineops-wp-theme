@@ -156,3 +156,95 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
  * colour still gets readable text.
  */
 .has-primary-background-color { color: var(--hb-on-primary); }
+
+/* ---------- Variation swatches ----------
+ * Woo's <select> stays in the DOM and is only hidden once the swatch script
+ * is running (.hb-has-swatches), so the page degrades to working dropdowns
+ * if that script fails to load.
+ */
+.hb-has-swatches .variations select,
+.hb-has-swatches .variations .hb-swatches + select {
+	position: absolute !important;
+	width: 1px; height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.hb-swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem;
+	align-items: center;
+}
+
+.hb-swatch {
+	--hb-sw-size: 2.5rem;
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: var(--hb-sw-size);
+	block-size: var(--hb-sw-size);
+	padding-inline: .75rem;
+	font-family: inherit;
+	font-size: var(--wp--preset--font-size--xs);
+	color: var(--wp--preset--color--contrast);
+	background: var(--wp--preset--color--base);
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--md);
+	cursor: pointer;
+	transition:
+		border-color var(--wp--custom--transition--fast) var(--wp--custom--transition--ease),
+		transform    var(--wp--custom--transition--fast) var(--wp--custom--transition--ease);
+}
+@media (hover: hover) {
+	.hb-swatch:hover:not(.is-unavailable) { border-color: var(--wp--preset--color--contrast); }
+}
+
+.hb-swatch--color {
+	inline-size: var(--hb-sw-size);
+	padding: 3px;
+	border-radius: var(--wp--custom--radius--pill);
+}
+.hb-swatch__chip {
+	inline-size: 100%;
+	block-size: 100%;
+	border-radius: inherit;
+	/* Keeps a white or very pale swatch visible against a white card. */
+	box-shadow: inset 0 0 0 1px rgba(23,22,20,.12);
+}
+
+.hb-swatch.is-selected {
+	border-color: var(--wp--preset--color--primary);
+	box-shadow: 0 0 0 1px var(--wp--preset--color--primary);
+}
+
+/* Unavailable rather than hidden: a shopper should see that a combination
+   exists but is not available with their current choice. */
+.hb-swatch.is-unavailable {
+	opacity: .35;
+	cursor: not-allowed;
+}
+.hb-swatch.is-unavailable::after {
+	content: "";
+	position: absolute;
+	inset-inline: 10%;
+	inset-block-start: 50%;
+	block-size: 1px;
+	background: currentColor;
+	transform: rotate(-20deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hb-swatch { transition: none; }
+}
+
+/* Stagger reveals among siblings. Delay is CSS rather than a data attribute
+   because the block editor exposes className but not arbitrary attributes. */
+.wp-block-columns > .hb-reveal:nth-child(2) { transition-delay: 90ms; }
+.wp-block-columns > .hb-reveal:nth-child(3) { transition-delay: 180ms; }
+.wp-block-columns > .hb-reveal:nth-child(4) { transition-delay: 270ms; }
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-columns > .hb-reveal { transition-delay: 0s !important; }
+}

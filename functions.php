@@ -20,6 +20,7 @@ define( 'HIRBOD_URI', get_template_directory_uri() );
 require_once HIRBOD_DIR . '/inc/options-page.php';
 require_once HIRBOD_DIR . '/inc/css-variables.php';
 require_once HIRBOD_DIR . '/inc/site-chrome.php';
+require_once HIRBOD_DIR . '/inc/variation-swatches.php';
 
 /**
  * Theme supports.
