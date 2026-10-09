@@ -56,7 +56,7 @@ function hirbod_render_slider( array $attrs = array() ): string {
 		// Only nag someone who can actually fix it.
 		if ( current_user_can( HIRBOD_CAP ) ) {
 			return sprintf(
-				'<div class="hb-slider hb-slider--empty"><p>%s</p></div>',
+				'<div class="hb-slider hb-slider--empty alignfull"><p>%s</p></div>',
 				esc_html__( 'اسلایدی تعریف نشده است. از «تنظیمات فروشگاه» اسلایدها را اضافه کنید.', 'hirbod' )
 			);
 		}
@@ -66,12 +66,17 @@ function hirbod_render_slider( array $attrs = array() ): string {
 	$autoplay = ! empty( $attrs['autoplay'] );
 	$multi    = count( $slides ) > 1;
 
-	$out  = sprintf(
-		'<div class="wp-block-hirbod-slider hb-slider%s" data-autoplay="%s"%s>',
-		$multi ? '' : ' is-single',
-		$autoplay && $multi ? '1' : '0',
-		$multi ? ' role="region" aria-roledescription="carousel" aria-label="' . esc_attr__( 'بنرهای فروشگاه', 'hirbod' ) . '"' : ''
-	);
+	// A dynamic block does not get its align class for free: the wrapper
+	// attributes have to be emitted by the callback, or alignfull is dropped
+	// and the slider renders at content width.
+	$wrapper = get_block_wrapper_attributes( array(
+		'class'                 => 'hb-slider' . ( $multi ? '' : ' is-single' ),
+		'data-autoplay'         => $autoplay && $multi ? '1' : '0',
+		'role'                  => $multi ? 'region' : null,
+		'aria-roledescription'  => $multi ? 'carousel' : null,
+		'aria-label'            => $multi ? __( 'بنرهای فروشگاه', 'hirbod' ) : null,
+	) );
+	$out = '<div ' . $wrapper . '>';
 	$out .= '<div class="hb-slider__track">';
 
 	foreach ( $slides as $i => $slide ) {

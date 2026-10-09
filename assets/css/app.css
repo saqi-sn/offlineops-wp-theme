@@ -371,6 +371,33 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	position: absolute;
 	inset-block-start: 50%;
 	inset-inline-start: 50%;
+	inline-size: .5rem;
+	block-size: .5rem;
+	border-top: 2px solid #171614;
+	border-right: 2px solid #171614;
+	transform: translate(50%, -50%) rotate(45deg);
+}
+.hb-slider__arrow[data-dir="prev"]::before { transform: translate(50%, -50%) rotate(-135deg); }
+[dir="rtl"] .hb-slider__arrow::before          { transform: translate(-50%, -50%) rotate(-135deg); }
+[dir="rtl"] .hb-slider__arrow[data-dir="prev"]::before { transform: translate(-50%, -50%) rotate(45deg); }
+
+.hb-slider__dot {
+	border: 0;
+	cursor: pointer;
+	padding: 0;
+	background: rgba(255,255,255,.55);
+}
+.hb-slider__arrow {
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	border-radius: 50%;
+	position: relative;
+}
+.hb-slider__arrow::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
 	inline-size: .55rem;
 	block-size: .55rem;
 	border-inline-start: 2px solid #171614;
@@ -407,17 +434,17 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 }
 
 /* ---------- Category tiles ----------
- * Matched to the product cards: square image, caption beneath, same radius
- * and type. The earlier dark-gradient overlay was a different visual language
- * from everything else on the page.
+ * Circular, matching the reference. auto-fit rather than a fixed column
+ * count so three categories centre instead of leaving two empty cells,
+ * and ten still wrap sensibly.
  */
 .hb-cats {
 	display: grid;
-	grid-template-columns: repeat(var(--hb-cat-cols, 3), minmax(0, 1fr));
-	gap: var(--wp--preset--spacing--50);
+	grid-template-columns: repeat(auto-fit, minmax(0, var(--hb-cat-size, 172px)));
+	justify-content: center;
+	gap: var(--wp--preset--spacing--50) var(--wp--preset--spacing--40);
 }
-@media (max-width: 781px) { .hb-cats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-@media (max-width: 420px) { .hb-cats { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .hb-cats { --hb-cat-size: 132px; } }
 
 .hb-cat { display: block; text-decoration: none; color: inherit; }
 
@@ -426,8 +453,9 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	position: relative;
 	aspect-ratio: 1 / 1;
 	overflow: hidden;
-	border-radius: var(--wp--custom--radius--md);
+	border-radius: 50%;
 	background: var(--wp--preset--color--surface-alt);
+	transition: box-shadow var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
 }
 .hb-cat__img {
 	position: absolute;
@@ -438,26 +466,77 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	transition: transform var(--wp--custom--transition--slow) var(--wp--custom--transition--ease);
 }
 @media (hover: hover) {
-	.hb-cat:hover .hb-cat__img { transform: scale(1.04); }
+	.hb-cat:hover .hb-cat__media { box-shadow: 0 0 0 3px var(--wp--preset--color--primary); }
+	.hb-cat:hover .hb-cat__img { transform: scale(1.06); }
+}
+.hb-cat__body { display: block; margin-block-start: var(--wp--preset--spacing--30); text-align: center; }
+.hb-cat__name { display: block; font-size: var(--wp--preset--font-size--sm); font-weight: 600; line-height: 1.6; }
+.hb-cat__count { display: block; margin-block-start: .1rem; font-size: var(--wp--preset--font-size--xs); color: var(--wp--preset--color--muted); }
+@media (prefers-reduced-motion: reduce) {
+	.hb-cat__img, .hb-cat__media { transition: none; }
 }
 
-.hb-cat__body {
-	display: block;
-	margin-block-start: var(--wp--preset--spacing--30);
-	text-align: center;
+/* ---------- Catalog sorting ----------
+ * Woo renders a bare <select>; without this it is the only browser-default
+ * control left on the page.
+ */
+.woocommerce-ordering select,
+.wc-block-catalog-sorting select,
+.wp-block-woocommerce-catalog-sorting select {
+	appearance: none;
+	padding-block: .55rem;
+	padding-inline: 2.1rem .9rem;
+	font-family: inherit;
+	font-size: var(--wp--preset--font-size--xs);
+	color: var(--wp--preset--color--contrast);
+	background-color: var(--wp--preset--color--base);
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--pill);
+	cursor: pointer;
+	/* Inline SVG chevron, positioned on the inline-end edge so it follows
+	   the document direction instead of always sitting on the right. */
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%236b6962' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-size: .7rem;
+	background-position: left .8rem center;
 }
-.hb-cat__name {
-	display: block;
-	font-size: var(--wp--preset--font-size--sm);
-	font-weight: 500;
-	line-height: 1.6;
-}
-.hb-cat__count {
-	display: block;
-	margin-block-start: .1rem;
+[dir="rtl"] .woocommerce-ordering select,
+[dir="rtl"] .wp-block-woocommerce-catalog-sorting select { background-position: left .8rem center; }
+[dir="ltr"] .woocommerce-ordering select,
+[dir="ltr"] .wp-block-woocommerce-catalog-sorting select { background-position: right .8rem center; }
+
+/* ---------- Price / currency ----------
+ * Woo emits the currency symbol with no separation; in Persian the amount
+ * and "تومان" ran together. bdi keeps the number's own direction intact.
+ */
+.woocommerce-Price-amount bdi { unicode-bidi: isolate; }
+.woocommerce-Price-currencySymbol { margin-inline-start: .3em; }
+
+/* ---------- Static mini-cart stand-in (cart / checkout pages) ---------- */
+.hb-minicart-static {
+	display: inline-flex;
+	align-items: center;
+	gap: .4rem;
+	padding-inline: .2rem;
 	font-size: var(--wp--preset--font-size--xs);
 	color: var(--wp--preset--color--muted);
+	opacity: .55;
+	cursor: default;
 }
-@media (prefers-reduced-motion: reduce) {
-	.hb-cat__img { transition: none; }
+.hb-minicart-static__icon {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	background: currentColor;
+	-webkit-mask: var(--hb-cart-mask) center / contain no-repeat;
+	mask: var(--hb-cart-mask) center / contain no-repeat;
+}
+:root {
+	--hb-cart-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6h15l-1.5 9h-12z' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M6 6 5 2H2' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='20' r='1.4'/%3E%3Ccircle cx='18' cy='20' r='1.4'/%3E%3C/svg%3E");
+}
+.hb-minicart-static__badge {
+	min-inline-size: 1.1rem;
+	padding-inline: .3rem;
+	text-align: center;
+	border-radius: var(--wp--custom--radius--pill);
+	background: var(--wp--preset--color--line);
 }

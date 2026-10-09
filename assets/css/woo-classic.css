@@ -302,3 +302,126 @@ h3#order_review_heading {
 .woocommerce .cart-collaterals .cart_totals h2 { font-size: var(--wp--preset--font-size--lg); }
 .woocommerce .coupon { display: flex; gap: .5rem; flex-wrap: wrap; }
 .woocommerce .coupon input.input-text { inline-size: auto; flex: 1 1 10rem; }
+
+/* =========================================================================
+ * Checkout — card layout
+ *
+ * Classic Woo stacks billing, then order review, then payment in one
+ * column. The reference puts billing in one card and the order summary
+ * beside it, so form.checkout becomes a two-column grid and its children
+ * are placed explicitly. Grid is used rather than float so the summary can
+ * stick while a long address form scrolls.
+ * ====================================================================== */
+.woocommerce-checkout {
+	background: var(--wp--preset--color--surface);
+}
+.woocommerce-checkout main { padding-block: var(--wp--preset--spacing--60); }
+
+.woocommerce-checkout form.checkout {
+	display: grid;
+	grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+	grid-template-areas:
+		"details summary"
+		"payment summary";
+	align-items: start;
+	gap: var(--wp--preset--spacing--50);
+}
+.woocommerce-checkout #customer_details    { grid-area: details; margin-block-end: 0; }
+.woocommerce-checkout #order_review_heading{ display: none; }
+.woocommerce-checkout #order_review        { grid-area: summary; position: sticky; inset-block-start: var(--wp--preset--spacing--40); }
+
+/* Shared card shell. */
+.woocommerce-checkout #customer_details,
+.woocommerce-checkout #order_review {
+	padding: var(--wp--preset--spacing--50);
+	background: var(--wp--preset--color--base);
+	border-radius: var(--wp--custom--radius--lg);
+	box-shadow: var(--wp--preset--shadow--sm);
+}
+
+/* Country and address line 2 are gone, so billing is one column with
+   paired name fields rather than Woo's two-column split. */
+.woocommerce-checkout .col2-set { grid-template-columns: 1fr; }
+.woocommerce-checkout .woocommerce-billing-fields__field-wrapper,
+.woocommerce-checkout .woocommerce-shipping-fields__field-wrapper {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 var(--wp--preset--spacing--40);
+}
+.woocommerce-checkout .form-row-wide { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+	.woocommerce-checkout .woocommerce-billing-fields__field-wrapper,
+	.woocommerce-checkout .woocommerce-shipping-fields__field-wrapper {
+		grid-template-columns: 1fr;
+	}
+}
+
+.woocommerce-checkout h3 {
+	margin-block: 0 var(--wp--preset--spacing--40);
+	font-size: var(--wp--preset--font-size--xl);
+}
+
+/* Pill fields, per the reference. */
+.woocommerce-checkout .form-row input.input-text,
+.woocommerce-checkout .form-row select,
+.woocommerce-checkout .select2-container .select2-selection--single {
+	border-radius: var(--wp--custom--radius--pill);
+	padding-inline: 1.1rem;
+}
+.woocommerce-checkout .form-row textarea {
+	border-radius: var(--wp--custom--radius--lg);
+	padding-inline: 1.1rem;
+}
+
+/* Order summary. */
+.woocommerce-checkout #order_review table.shop_table {
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+.woocommerce-checkout #order_review table.shop_table th,
+.woocommerce-checkout #order_review table.shop_table td {
+	padding-inline: 0;
+	border-block-start-color: var(--wp--preset--color--line);
+}
+.woocommerce-checkout #order_review table.shop_table thead th { background: transparent; }
+.woocommerce-checkout #order_review table.shop_table tfoot th,
+.woocommerce-checkout #order_review table.shop_table tfoot td { background: transparent; }
+.woocommerce-checkout #order_review .order-total td,
+.woocommerce-checkout #order_review .cart-subtotal td {
+	text-align: end;
+	font-weight: 700;
+	color: var(--wp--preset--color--primary);
+}
+.woocommerce-checkout #order_review .order-total { font-size: var(--wp--preset--font-size--lg); }
+
+/* Payment becomes its own card beneath billing, as in the reference. */
+.woocommerce-checkout #payment {
+	grid-area: payment;
+	padding: var(--wp--preset--spacing--50);
+	background: var(--wp--preset--color--base);
+	border-radius: var(--wp--custom--radius--lg);
+	box-shadow: var(--wp--preset--shadow--sm);
+}
+.woocommerce-checkout #payment ul.payment_methods li {
+	border-radius: var(--wp--custom--radius--lg);
+}
+.woocommerce-checkout #payment .form-row.place-order { margin-block-end: 0; }
+
+@media (max-width: 900px) {
+	.woocommerce-checkout form.checkout {
+		grid-template-columns: 1fr;
+		grid-template-areas: "details" "summary" "payment";
+	}
+	.woocommerce-checkout #order_review { position: static; }
+}
+
+/* Cart page gets the same card treatment for consistency. */
+.woocommerce-cart .woocommerce > form,
+.woocommerce-cart .cart-collaterals .cart_totals {
+	padding: var(--wp--preset--spacing--50);
+	background: var(--wp--preset--color--base);
+	border-radius: var(--wp--custom--radius--lg);
+	box-shadow: var(--wp--preset--shadow--sm);
+}
+.woocommerce-cart table.shop_table { border: 0; }

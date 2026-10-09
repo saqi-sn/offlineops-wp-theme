@@ -147,3 +147,50 @@ function hirbod_classic_shop_css(): void {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'hirbod_classic_shop_css', 25 );
+
+/* -------------------------------------------------------------------------
+ * Labels and header behaviour
+ * ---------------------------------------------------------------------- */
+
+/** Woo's single-product badge says "تخفیف"; match the archive wording. */
+function hirbod_sale_flash( string $html, $post = null, $product = null ): string {
+	return '<span class="onsale">' . esc_html__( 'فروش ویژه', 'hirbod' ) . '</span>';
+}
+add_filter( 'woocommerce_sale_flash', 'hirbod_sale_flash', 10, 3 );
+
+/**
+ * Keep a cart control in the header on the cart and checkout pages.
+ *
+ * Woo's Mini Cart block returns nothing at all on those two pages (see
+ * MiniCart::render), which makes the header visibly lose an item exactly
+ * where shoppers are most likely to be checking it. Rather than fight the
+ * block, substitute a static, non-interactive stand-in so the header keeps
+ * its shape and the control simply reads as unavailable.
+ */
+function hirbod_minicart_placeholder( string $content, array $block ): string {
+	if ( 'woocommerce/mini-cart' !== ( $block['blockName'] ?? '' ) ) {
+		return $content;
+	}
+	if ( '' !== trim( $content ) ) {
+		return $content;
+	}
+	if ( ! function_exists( 'is_cart' ) || ( ! is_cart() && ! is_checkout() ) ) {
+		return $content;
+	}
+
+	$count = function_exists( 'WC' ) && WC()->cart ? WC()->cart->get_cart_contents_count() : 0;
+	$total = function_exists( 'WC' ) && WC()->cart ? WC()->cart->get_cart_subtotal() : '';
+
+	return sprintf(
+		'<div class="hb-minicart-static" aria-disabled="true" title="%1$s">
+			<span class="hb-minicart-static__icon" aria-hidden="true"></span>
+			<span class="hb-minicart-static__badge">%2$s</span>
+			<span class="hb-minicart-static__total">%3$s</span>
+			<span class="screen-reader-text">%1$s</span>
+		</div>',
+		esc_attr__( 'سبد خرید — هم‌اکنون در همین صفحه هستید', 'hirbod' ),
+		esc_html( number_format_i18n( $count ) ),
+		wp_kses_post( $total )
+	);
+}
+add_filter( 'render_block', 'hirbod_minicart_placeholder', 10, 2 );

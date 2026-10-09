@@ -55,7 +55,26 @@
 			e.preventDefault();
 			$btn.addClass( 'loading' ).prop( 'disabled', true );
 
-			$.post( hirbodCart.ajaxUrl, $f.serialize() )
+			// Woo's wc-ajax add_to_cart reads product_id / variation_id /
+			// quantity. The form posts the product id as "add-to-cart", so
+			// serializing it verbatim silently adds nothing.
+			var data = $f.serializeArray(),
+				payload = {};
+			data.forEach( function ( f ) {
+				if ( f.name === 'add-to-cart' ) {
+					payload.product_id = f.value;
+				} else {
+					payload[ f.name ] = f.value;
+				}
+			} );
+			if ( ! payload.product_id ) {
+				payload.product_id = $btn.val() || $f.find( '[name="add-to-cart"]' ).val();
+			}
+			if ( ! payload.quantity ) {
+				payload.quantity = 1;
+			}
+
+			$.post( hirbodCart.ajaxUrl, payload )
 				.done( function ( res ) {
 					if ( res && res.error && res.product_url ) {
 						// Woo wants a redirect (e.g. missing required input).
