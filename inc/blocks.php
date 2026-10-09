@@ -187,7 +187,7 @@ function hirbod_render_category_tiles( array $attrs = array() ): string {
 			: '';
 
 		$out .= sprintf(
-			'<a class="hb-cat hb-reveal" href="%1$s">%2$s<span class="hb-cat__body"><span class="hb-cat__name">%3$s</span><span class="hb-cat__count">%4$s</span></span></a>',
+			'<a class="hb-cat hb-reveal" href="%1$s"><span class="hb-cat__media">%2$s</span><span class="hb-cat__body"><span class="hb-cat__name">%3$s</span><span class="hb-cat__count">%4$s</span></span></a>',
 			esc_url( get_term_link( $term ) ),
 			$img, // phpcs:ignore WordPress.Security.EscapeOutput -- wp_get_attachment_image() is safe.
 			esc_html( $term->name ),

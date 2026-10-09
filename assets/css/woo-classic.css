@@ -1,0 +1,304 @@
+/*
+ * WooCommerce classic templates — account, cart, checkout, order pages.
+ *
+ * These are PHP templates outside the block system, so theme.json never
+ * reaches them; without this file they render as unstyled browser defaults.
+ * Every token below comes from theme.json, so the brand colour set in Store
+ * Settings still drives them. Logical properties throughout for RTL.
+ */
+
+/* ---------- Shared form controls ---------- */
+.woocommerce form .form-row,
+.woocommerce-page form .form-row {
+	display: flex;
+	flex-direction: column;
+	gap: .4rem;
+	margin-block-end: var(--wp--preset--spacing--40);
+	padding: 0;
+}
+.woocommerce form .form-row label,
+.woocommerce-page form .form-row label {
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 500;
+}
+.woocommerce form .form-row .required {
+	color: var(--wp--preset--color--sale);
+	text-decoration: none;
+	border: 0;
+}
+.woocommerce .form-row input.input-text,
+.woocommerce .form-row textarea,
+.woocommerce .form-row select,
+.woocommerce-page .form-row input.input-text,
+.woocommerce-page .form-row textarea,
+.woocommerce-page .form-row select,
+.select2-container .select2-selection--single {
+	inline-size: 100%;
+	padding-block: .7rem;
+	padding-inline: .9rem;
+	font-family: inherit;
+	font-size: var(--wp--preset--font-size--sm);
+	line-height: 1.6;
+	color: var(--wp--preset--color--contrast);
+	background: var(--wp--preset--color--base);
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--md);
+	box-shadow: none;
+	transition: border-color var(--wp--custom--transition--fast) var(--wp--custom--transition--ease);
+}
+.woocommerce .form-row input.input-text:focus,
+.woocommerce .form-row textarea:focus,
+.woocommerce .form-row select:focus {
+	border-color: var(--wp--preset--color--primary);
+	outline: none;
+}
+.woocommerce .form-row textarea { min-block-size: 6rem; resize: vertical; }
+
+/* Persian WooCommerce renders province/city through select2; match it to the
+   native controls so the form does not look assembled from two kits. */
+.select2-container--default .select2-selection--single {
+	block-size: auto !important;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+	padding: 0 !important;
+	line-height: 1.6 !important;
+	color: inherit !important;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+	inset-block-start: 50% !important;
+	transform: translateY(-50%);
+	inset-inline-end: .6rem;
+	inset-inline-start: auto;
+}
+.select2-dropdown {
+	border-color: var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--md);
+	font-size: var(--wp--preset--font-size--sm);
+}
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+	background: var(--wp--preset--color--primary);
+}
+
+/* ---------- Buttons ---------- */
+.woocommerce a.button,
+.woocommerce button.button,
+.woocommerce input.button,
+.woocommerce #respond input#submit,
+.woocommerce-page a.button,
+.woocommerce-page button.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding-block: .75rem;
+	padding-inline: 1.5rem;
+	font-family: inherit;
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 550;
+	line-height: 1.4;
+	color: var(--hb-on-primary, #fff);
+	background: var(--wp--preset--color--primary);
+	border: 0;
+	border-radius: var(--wp--custom--radius--md);
+	text-decoration: none;
+	transition: background var(--wp--custom--transition--fast) var(--wp--custom--transition--ease);
+}
+.woocommerce a.button:hover,
+.woocommerce button.button:hover,
+.woocommerce input.button:hover {
+	background: var(--wp--preset--color--primary-dark);
+	color: var(--hb-on-primary, #fff);
+}
+.woocommerce #place_order,
+.woocommerce button.button.alt {
+	inline-size: 100%;
+	padding-block: .95rem;
+	font-size: var(--wp--preset--font-size--md);
+}
+
+/* ---------- Notices ---------- */
+.woocommerce-info,
+.woocommerce-message,
+.woocommerce-error,
+.woocommerce-notice {
+	display: flex;
+	align-items: center;
+	gap: .75rem;
+	margin-block-end: var(--wp--preset--spacing--40);
+	padding: var(--wp--preset--spacing--30) var(--wp--preset--spacing--40);
+	font-size: var(--wp--preset--font-size--sm);
+	list-style: none;
+	background: var(--wp--preset--color--surface);
+	border-radius: var(--wp--custom--radius--md);
+	/* Logical, so the accent sits on the correct edge under RTL. */
+	border-inline-start: 3px solid var(--wp--preset--color--primary);
+}
+.woocommerce-error { border-inline-start-color: var(--wp--preset--color--sale); }
+.woocommerce-info::before,
+.woocommerce-message::before,
+.woocommerce-error::before { display: none; }
+.woocommerce-info .button,
+.woocommerce-message .button { margin-inline-start: auto; }
+
+/* ---------- My Account ---------- */
+.woocommerce-account .woocommerce {
+	display: grid;
+	grid-template-columns: 220px minmax(0, 1fr);
+	gap: var(--wp--preset--spacing--60);
+	align-items: start;
+}
+/* Login/register pages have no navigation, so they should not keep the gap. */
+.woocommerce-account:not(.logged-in) .woocommerce { display: block; }
+
+.woocommerce-MyAccount-navigation ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	background: var(--wp--preset--color--surface);
+	border-radius: var(--wp--custom--radius--lg);
+	overflow: hidden;
+}
+.woocommerce-MyAccount-navigation li + li {
+	border-block-start: 1px solid var(--wp--preset--color--line);
+}
+.woocommerce-MyAccount-navigation a {
+	display: block;
+	padding: .85rem 1.1rem;
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--contrast);
+	text-decoration: none;
+	transition: background var(--wp--custom--transition--fast) var(--wp--custom--transition--ease);
+}
+.woocommerce-MyAccount-navigation a:hover { background: var(--wp--preset--color--surface-alt); }
+.woocommerce-MyAccount-navigation .is-active a {
+	font-weight: 600;
+	color: var(--hb-on-primary, #fff);
+	background: var(--wp--preset--color--primary);
+}
+
+.woocommerce-MyAccount-content { min-inline-size: 0; }
+.woocommerce-MyAccount-content > p:first-child { margin-block-start: 0; }
+
+/* Login / register */
+.woocommerce-form-login,
+.woocommerce-form-register,
+.woocommerce-ResetPassword {
+	max-inline-size: 26rem;
+	margin-inline: auto;
+	padding: var(--wp--preset--spacing--50);
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--lg);
+}
+.woocommerce-form-login__rememberme { font-size: var(--wp--preset--font-size--sm); }
+.woocommerce-LostPassword { font-size: var(--wp--preset--font-size--xs); }
+
+/* ---------- Tables (orders, downloads, cart, order review) ---------- */
+.woocommerce table.shop_table {
+	inline-size: 100%;
+	border-collapse: collapse;
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--lg);
+	overflow: hidden;
+	font-size: var(--wp--preset--font-size--sm);
+}
+.woocommerce table.shop_table th,
+.woocommerce table.shop_table td {
+	padding: .85rem 1rem;
+	text-align: start;
+	border-block-start: 1px solid var(--wp--preset--color--line);
+}
+.woocommerce table.shop_table thead th {
+	background: var(--wp--preset--color--surface);
+	font-weight: 600;
+	border-block-start: 0;
+}
+.woocommerce table.shop_table tfoot th,
+.woocommerce table.shop_table tfoot td { background: var(--wp--preset--color--surface); }
+.woocommerce table.shop_table .order-total { font-size: var(--wp--preset--font-size--md); }
+
+/* Narrow screens: a 5-column order table cannot shrink, so stack it. */
+@media (max-width: 600px) {
+	.woocommerce table.shop_table thead { display: none; }
+	.woocommerce table.shop_table tr { display: block; padding-block: .5rem; }
+	.woocommerce table.shop_table td {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		border: 0;
+	}
+	.woocommerce table.shop_table td::before {
+		content: attr(data-title);
+		font-weight: 500;
+		color: var(--wp--preset--color--muted);
+	}
+}
+
+/* ---------- Checkout ---------- */
+.woocommerce-checkout .col2-set {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--50);
+}
+.woocommerce-checkout .col2-set .col-1,
+.woocommerce-checkout .col2-set .col-2 { inline-size: auto; float: none; }
+
+#customer_details { margin-block-end: var(--wp--preset--spacing--60); }
+
+h3#order_review_heading {
+	margin-block-start: var(--wp--preset--spacing--60);
+	font-size: var(--wp--preset--font-size--xl);
+}
+
+#order_review {
+	padding: var(--wp--preset--spacing--50);
+	background: var(--wp--preset--color--surface);
+	border-radius: var(--wp--custom--radius--lg);
+}
+#order_review table.shop_table { background: var(--wp--preset--color--base); }
+
+.woocommerce-checkout #payment {
+	background: transparent;
+	border-radius: 0;
+}
+.woocommerce-checkout #payment ul.payment_methods {
+	padding: 0;
+	margin-block-end: var(--wp--preset--spacing--40);
+	list-style: none;
+	border: 0;
+}
+.woocommerce-checkout #payment ul.payment_methods li {
+	padding: .9rem 1.1rem;
+	background: var(--wp--preset--color--base);
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--md);
+	font-size: var(--wp--preset--font-size--sm);
+}
+.woocommerce-checkout #payment ul.payment_methods li + li { margin-block-start: .6rem; }
+.woocommerce-checkout #payment ul.payment_methods li img {
+	max-block-size: 1.6rem;
+	inline-size: auto;
+	margin-inline-start: .5rem;
+	vertical-align: middle;
+}
+.woocommerce-checkout #payment div.payment_box {
+	margin-block-start: .75rem;
+	padding: .8rem 1rem;
+	font-size: var(--wp--preset--font-size--xs);
+	background: var(--wp--preset--color--surface);
+	border-radius: var(--wp--custom--radius--sm);
+	color: var(--wp--preset--color--muted);
+}
+/* Woo draws a CSS triangle on the payment box that assumes LTR. */
+.woocommerce-checkout #payment div.payment_box::before { display: none; }
+
+/* Two columns is wrong on a phone, and wrong for a single-column address
+   form once country and address line 2 are removed. */
+@media (max-width: 781px) {
+	.woocommerce-checkout .col2-set { grid-template-columns: 1fr; }
+	.woocommerce-account .woocommerce { grid-template-columns: 1fr; }
+}
+
+/* ---------- Cart ---------- */
+.woocommerce .cart_totals { margin-block-start: var(--wp--preset--spacing--50); }
+.woocommerce .cart-collaterals .cart_totals h2 { font-size: var(--wp--preset--font-size--lg); }
+.woocommerce .coupon { display: flex; gap: .5rem; flex-wrap: wrap; }
+.woocommerce .coupon input.input-text { inline-size: auto; flex: 1 1 10rem; }

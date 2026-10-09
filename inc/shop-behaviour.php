@@ -53,14 +53,21 @@ add_filter( 'woocommerce_variable_sale_price_html', 'hirbod_variable_from_price'
  * another value, and the country is forced server-side below.
  */
 function hirbod_remove_country_field( array $fields ): array {
-	unset( $fields['billing']['billing_country'], $fields['shipping']['shipping_country'] );
+	unset(
+		$fields['billing']['billing_country'],
+		$fields['shipping']['shipping_country'],
+		// Second address line: almost never used here, and an optional field
+		// still costs the shopper a decision on every checkout.
+		$fields['billing']['billing_address_2'],
+		$fields['shipping']['shipping_address_2']
+	);
 	return $fields;
 }
 add_filter( 'woocommerce_checkout_fields', 'hirbod_remove_country_field', 99 );
 
 /** Same for the address forms in My Account. */
 function hirbod_remove_country_address_field( array $fields ): array {
-	unset( $fields['country'] );
+	unset( $fields['country'], $fields['address_2'] );
 	return $fields;
 }
 add_filter( 'woocommerce_default_address_fields', 'hirbod_remove_country_address_field', 99 );
@@ -81,7 +88,7 @@ add_filter( 'default_checkout_shipping_country', 'hirbod_force_country' );
  * "ایران" on every order and email.
  */
 function hirbod_address_format( array $formats ): array {
-	$formats['IR'] = "{name}\n{company}\n{address_1}\n{address_2}\n{state}\n{city}\n{postcode}";
+	$formats['IR'] = "{name}\n{company}\n{address_1}\n{state}\n{city}\n{postcode}";
 	return $formats;
 }
 add_filter( 'woocommerce_localisation_address_formats', 'hirbod_address_format' );
@@ -118,3 +125,25 @@ function hirbod_cart_drawer_assets(): void {
 	) );
 }
 add_action( 'wp_enqueue_scripts', 'hirbod_cart_drawer_assets', 20 );
+
+/**
+ * Load the classic-shop stylesheet only where Woo renders legacy templates.
+ *
+ * Account, checkout and order pages are PHP templates outside the block
+ * system, so theme.json cannot reach them and they need real CSS.
+ */
+function hirbod_classic_shop_css(): void {
+	if ( ! function_exists( 'is_woocommerce' ) ) {
+		return;
+	}
+	if ( ! is_account_page() && ! is_checkout() && ! is_cart() && ! is_wc_endpoint_url() ) {
+		return;
+	}
+	wp_enqueue_style(
+		'hirbod-woo-classic',
+		HIRBOD_URI . '/assets/css/woo-classic.css',
+		array( 'hirbod-app' ),
+		HIRBOD_VERSION
+	);
+}
+add_action( 'wp_enqueue_scripts', 'hirbod_classic_shop_css', 25 );

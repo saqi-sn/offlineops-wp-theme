@@ -406,24 +406,28 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	.hb-slider__dot { transition: none; }
 }
 
-/* ---------- Category tiles ---------- */
+/* ---------- Category tiles ----------
+ * Matched to the product cards: square image, caption beneath, same radius
+ * and type. The earlier dark-gradient overlay was a different visual language
+ * from everything else on the page.
+ */
 .hb-cats {
 	display: grid;
 	grid-template-columns: repeat(var(--hb-cat-cols, 3), minmax(0, 1fr));
-	gap: var(--wp--preset--spacing--40);
+	gap: var(--wp--preset--spacing--50);
 }
 @media (max-width: 781px) { .hb-cats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-@media (max-width: 480px) { .hb-cats { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .hb-cats { grid-template-columns: 1fr; } }
 
-.hb-cat {
-	position: relative;
+.hb-cat { display: block; text-decoration: none; color: inherit; }
+
+.hb-cat__media {
 	display: block;
-	aspect-ratio: 4 / 3;
+	position: relative;
+	aspect-ratio: 1 / 1;
 	overflow: hidden;
-	border-radius: var(--wp--custom--radius--lg);
+	border-radius: var(--wp--custom--radius--md);
 	background: var(--wp--preset--color--surface-alt);
-	text-decoration: none;
-	isolation: isolate;
 }
 .hb-cat__img {
 	position: absolute;
@@ -436,26 +440,23 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 @media (hover: hover) {
 	.hb-cat:hover .hb-cat__img { transform: scale(1.04); }
 }
+
 .hb-cat__body {
-	position: absolute;
-	inset-inline: 0;
-	inset-block-end: 0;
-	padding: var(--wp--preset--spacing--40);
-	color: #fff;
-	/* Gradient rather than a flat scrim: keeps the image readable at the top
-	   while guaranteeing contrast behind the text. */
-	background: linear-gradient(to top, rgba(23,22,20,.78), rgba(23,22,20,0));
+	display: block;
+	margin-block-start: var(--wp--preset--spacing--30);
+	text-align: center;
 }
 .hb-cat__name {
 	display: block;
-	font-size: var(--wp--preset--font-size--lg);
-	font-weight: 600;
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 500;
+	line-height: 1.6;
 }
 .hb-cat__count {
 	display: block;
-	margin-block-start: .15rem;
+	margin-block-start: .1rem;
 	font-size: var(--wp--preset--font-size--xs);
-	opacity: .85;
+	color: var(--wp--preset--color--muted);
 }
 @media (prefers-reduced-motion: reduce) {
 	.hb-cat__img { transition: none; }
