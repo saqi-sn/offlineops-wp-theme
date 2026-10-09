@@ -21,6 +21,8 @@ require_once HIRBOD_DIR . '/inc/options-page.php';
 require_once HIRBOD_DIR . '/inc/css-variables.php';
 require_once HIRBOD_DIR . '/inc/site-chrome.php';
 require_once HIRBOD_DIR . '/inc/variation-swatches.php';
+require_once HIRBOD_DIR . '/inc/shop-behaviour.php';
+require_once HIRBOD_DIR . '/inc/blocks.php';
 
 /**
  * Theme supports.

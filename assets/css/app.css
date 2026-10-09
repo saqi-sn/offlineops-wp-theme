@@ -276,3 +276,187 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 /* The zoom plugin injects an absolutely positioned clone at page scale. */
 .woocommerce-product-gallery img.zoomImg { max-inline-size: none; }
 .woocommerce-product-gallery__image { position: relative; overflow: hidden; }
+
+/* ---------- Hero slider ----------
+ * Scroll-snap rather than transforms: native scrolling already handles RTL,
+ * touch and keyboard, so there is no direction maths to get wrong.
+ */
+.hb-slider { position: relative; }
+.hb-slider__track {
+	display: flex;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	-webkit-overflow-scrolling: touch;
+	overscroll-behavior-inline: contain;
+}
+.hb-slider__track::-webkit-scrollbar { display: none; }
+
+.hb-slider__slide {
+	position: relative;
+	flex: 0 0 100%;
+	scroll-snap-align: start;
+	min-block-size: clamp(320px, 52vw, 620px);
+	display: grid;
+	isolation: isolate;
+}
+.hb-slider__img {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+.hb-slider__body {
+	display: flex;
+	align-items: center;
+	padding: var(--wp--preset--spacing--60) var(--wp--custom--container--gutter);
+}
+.hb-slider__inner {
+	max-inline-size: 36rem;
+	margin-inline: auto;
+	text-align: center;
+	color: #fff;
+	/* Readable over any photograph without dimming the whole image. */
+	text-shadow: 0 1px 14px rgba(0,0,0,.42);
+}
+.hb-slider__title {
+	font-size: var(--wp--preset--font-size--3xl);
+	line-height: 1.3;
+	margin: 0;
+}
+.hb-slider__text {
+	font-size: var(--wp--preset--font-size--lg);
+	margin-block-start: var(--wp--preset--spacing--30);
+}
+.hb-slider__cta {
+	display: inline-block;
+	margin-block-start: var(--wp--preset--spacing--40);
+	padding: .8rem 1.75rem;
+	background: var(--wp--preset--color--primary);
+	color: var(--hb-on-primary, #fff);
+	border-radius: var(--wp--custom--radius--md);
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 550;
+	text-decoration: none;
+	text-shadow: none;
+}
+
+.hb-slider__nav {
+	position: absolute;
+	inset-block-end: var(--wp--preset--spacing--40);
+	inset-inline: 0;
+	display: flex;
+	gap: .75rem;
+	align-items: center;
+	justify-content: center;
+}
+.hb-slider__arrow,
+.hb-slider__dot {
+	border: 0;
+	cursor: pointer;
+	padding: 0;
+	background: rgba(255,255,255,.55);
+}
+.hb-slider__arrow {
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	border-radius: 50%;
+	position: relative;
+}
+.hb-slider__arrow::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
+	inline-size: .55rem;
+	block-size: .55rem;
+	border-inline-start: 2px solid #171614;
+	border-block-start: 2px solid #171614;
+	/* Rotation is mirrored by the parent's direction, so one rule serves both. */
+	transform: translate(-50%, -50%) rotate(-45deg);
+}
+.hb-slider__arrow[data-dir="next"]::before { transform: translate(-50%, -50%) rotate(135deg); }
+[dir="rtl"] .hb-slider__arrow::before { transform: translate(50%, -50%) rotate(135deg); }
+[dir="rtl"] .hb-slider__arrow[data-dir="next"]::before { transform: translate(50%, -50%) rotate(-45deg); }
+
+.hb-slider__dot {
+	inline-size: .55rem;
+	block-size: .55rem;
+	border-radius: 50%;
+	transition: inline-size var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
+}
+.hb-slider__dot.is-active {
+	inline-size: 1.6rem;
+	border-radius: var(--wp--custom--radius--pill);
+	background: #fff;
+}
+
+.hb-slider--empty {
+	padding: var(--wp--preset--spacing--60);
+	text-align: center;
+	background: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hb-slider__track { scroll-behavior: auto; }
+	.hb-slider__dot { transition: none; }
+}
+
+/* ---------- Category tiles ---------- */
+.hb-cats {
+	display: grid;
+	grid-template-columns: repeat(var(--hb-cat-cols, 3), minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--40);
+}
+@media (max-width: 781px) { .hb-cats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 480px) { .hb-cats { grid-template-columns: 1fr; } }
+
+.hb-cat {
+	position: relative;
+	display: block;
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	border-radius: var(--wp--custom--radius--lg);
+	background: var(--wp--preset--color--surface-alt);
+	text-decoration: none;
+	isolation: isolate;
+}
+.hb-cat__img {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+	transition: transform var(--wp--custom--transition--slow) var(--wp--custom--transition--ease);
+}
+@media (hover: hover) {
+	.hb-cat:hover .hb-cat__img { transform: scale(1.04); }
+}
+.hb-cat__body {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 0;
+	padding: var(--wp--preset--spacing--40);
+	color: #fff;
+	/* Gradient rather than a flat scrim: keeps the image readable at the top
+	   while guaranteeing contrast behind the text. */
+	background: linear-gradient(to top, rgba(23,22,20,.78), rgba(23,22,20,0));
+}
+.hb-cat__name {
+	display: block;
+	font-size: var(--wp--preset--font-size--lg);
+	font-weight: 600;
+}
+.hb-cat__count {
+	display: block;
+	margin-block-start: .15rem;
+	font-size: var(--wp--preset--font-size--xs);
+	opacity: .85;
+}
+@media (prefers-reduced-motion: reduce) {
+	.hb-cat__img { transition: none; }
+}

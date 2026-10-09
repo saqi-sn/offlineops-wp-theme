@@ -46,6 +46,11 @@ function hirbod_fields(): array {
 				'announce_url'  => array( 'type' => 'url',      'label' => __( 'Link (optional)', 'hirbod' ), 'default' => '' ),
 			),
 		),
+		'slider' => array(
+			'title'  => __( 'اسلایدر صفحه اصلی', 'hirbod' ),
+			'desc'   => __( 'Up to four slides. Leave a slide\'s image empty to skip it. Fixed slots rather than an add/remove repeater: fewer moving parts, and nothing for a client to break.', 'hirbod' ),
+			'fields' => hirbod_slide_fields(),
+		),
 		'contact' => array(
 			'title'  => __( 'Contact', 'hirbod' ),
 			'desc'   => __( 'Shown in the footer and on the contact page.', 'hirbod' ),
@@ -72,6 +77,48 @@ function hirbod_fields(): array {
 			),
 		),
 	);
+}
+
+
+/**
+ * Slide fields, generated so four slots stay identical and adding a fifth is
+ * a one-character change.
+ */
+function hirbod_slide_fields(): array {
+	$out = array();
+	for ( $i = 1; $i <= 4; $i++ ) {
+		/* translators: %d: slide number. */
+		$n = sprintf( __( 'اسلاید %d', 'hirbod' ), $i );
+		$out[ "slide{$i}_image" ] = array( 'type' => 'media',    'label' => $n . ' — ' . __( 'تصویر', 'hirbod' ),      'default' => 0 );
+		$out[ "slide{$i}_title" ] = array( 'type' => 'text',     'label' => $n . ' — ' . __( 'عنوان', 'hirbod' ),      'default' => '' );
+		$out[ "slide{$i}_text" ]  = array( 'type' => 'textarea', 'label' => $n . ' — ' . __( 'توضیح', 'hirbod' ),      'default' => '' );
+		$out[ "slide{$i}_cta" ]   = array( 'type' => 'text',     'label' => $n . ' — ' . __( 'متن دکمه', 'hirbod' ),   'default' => '' );
+		$out[ "slide{$i}_url" ]   = array( 'type' => 'url',      'label' => $n . ' — ' . __( 'لینک دکمه', 'hirbod' ),  'default' => '' );
+	}
+	return $out;
+}
+
+/**
+ * Slides that are actually filled in, in order.
+ */
+function hirbod_slides(): array {
+	$slides = array();
+	for ( $i = 1; $i <= 4; $i++ ) {
+		$img   = absint( hirbod_option( "slide{$i}_image" ) );
+		$title = trim( (string) hirbod_option( "slide{$i}_title" ) );
+		// A slide needs something to show; an empty slot is simply skipped.
+		if ( ! $img && '' === $title ) {
+			continue;
+		}
+		$slides[] = array(
+			'image' => $img,
+			'title' => $title,
+			'text'  => trim( (string) hirbod_option( "slide{$i}_text" ) ),
+			'cta'   => trim( (string) hirbod_option( "slide{$i}_cta" ) ),
+			'url'   => (string) hirbod_option( "slide{$i}_url" ),
+		);
+	}
+	return $slides;
 }
 
 /** Flattened slug => definition map. */
