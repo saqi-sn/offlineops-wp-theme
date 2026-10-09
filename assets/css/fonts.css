@@ -1,14 +1,21 @@
 /*
- * Vazirmatn, self-hosted.
+ * IRANYekanX (Pro), Farsi-numeral variable cut — licensed for this project.
  *
- * Self-hosting is not optional here: Google Fonts is unreliable from inside
- * Iran, so a CDN reference would leave the client's site rendering in a
- * fallback for many of its visitors. One variable file covers 100-900.
+ * Self-hosted deliberately: a CDN reference would be unreliable from inside
+ * Iran and leave visitors on a fallback face.
+ *
+ * One variable file spans weights 100-1000, replacing eight static cuts
+ * (~200KB) with 89KB. No .woff fallback: any browser without woff2 support
+ * also cannot render WooCommerce's block checkout.
+ *
+ * The FaNum cut substitutes Persian glyphs for Latin digits at render time.
+ * The underlying text stays "1234", so form values, SKUs, JavaScript and
+ * copy-paste are all unaffected — only the rendering changes.
  */
 @font-face {
-	font-family: "Vazirmatn";
-	src: url("../fonts/Vazirmatn-var.woff2") format("woff2-variations");
-	font-weight: 100 900;
+	font-family: "IRANYekanX";
+	src: url("../fonts/IRANYekanX-FaNum-VF.woff2") format("woff2-variations");
+	font-weight: 100 1000;
 	font-style: normal;
 	font-display: swap;
 }

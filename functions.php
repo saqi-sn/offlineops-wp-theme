@@ -101,3 +101,17 @@ add_action( 'admin_init', 'hirbod_quiet_woo_admin', 20 );
  * the active block theme own the product templates instead.
  */
 add_filter( 'woocommerce_has_block_template', '__return_true' );
+
+/**
+ * Preload the variable font.
+ *
+ * font-display:swap means text paints in a fallback first; preloading starts
+ * the fetch in the document head so that swap happens as early as possible.
+ */
+function hirbod_preload_font(): void {
+	printf(
+		'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+		esc_url( HIRBOD_URI . '/assets/fonts/IRANYekanX-FaNum-VF.woff2' )
+	);
+}
+add_action( 'wp_head', 'hirbod_preload_font', 1 );
