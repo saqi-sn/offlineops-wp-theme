@@ -355,41 +355,49 @@ h3#order_review_heading {
 /* =========================================================================
  * Checkout — card layout
  *
- * Classic Woo stacks billing, then order review, then payment in one
- * column. The reference puts billing in one card and the order summary
- * beside it, so form.checkout becomes a two-column grid and its children
- * are placed explicitly. Grid is used rather than float so the summary can
+ * Classic Woo stacks billing, then order review. The reference puts
+ * billing in one card with the order summary beside it, so form.checkout
+ * becomes a two-column grid. Grid rather than float, so the summary can
  * stick while a long address form scrolls.
+ *
+ * #payment is NOT a sibling here — Woo renders it inside #order_review.
+ * An earlier version gave it its own grid-area, which matched no grid
+ * item: the second row's cell stayed empty (reading as a mis-centred
+ * page) and #payment drew a second card inside the summary card. It is
+ * styled as a section of the summary instead.
  * ====================================================================== */
-.woocommerce-checkout {
-	background: var(--wp--preset--color--surface);
-}
+.woocommerce-checkout { background: var(--wp--preset--color--surface); }
 .woocommerce-checkout main { padding-block: var(--wp--preset--spacing--60); }
 
 .woocommerce-checkout form.checkout {
 	display: grid;
-	grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-	grid-template-areas:
-		"details summary"
-		"payment summary";
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
 	align-items: start;
 	gap: var(--wp--preset--spacing--50);
 }
-.woocommerce-checkout #customer_details    { grid-area: details; margin-block-end: 0; }
-.woocommerce-checkout #order_review_heading{ display: none; }
-.woocommerce-checkout #order_review        { grid-area: summary; position: sticky; inset-block-start: var(--wp--preset--spacing--40); }
+.woocommerce-checkout #customer_details { margin-block-end: 0; }
+.woocommerce-checkout #order_review_heading { display: none; }
+.woocommerce-checkout #order_review {
+	position: sticky;
+	inset-block-start: var(--wp--preset--spacing--40);
+}
 
-/* Shared card shell. */
+/* Shared card shell. border-box so the padding stays inside the grid
+   track — with content-box the billing card overflowed its column. */
 .woocommerce-checkout #customer_details,
 .woocommerce-checkout #order_review {
+	box-sizing: border-box;
+	inline-size: 100%;
 	padding: var(--wp--preset--spacing--50);
 	background: var(--wp--preset--color--base);
 	border-radius: var(--wp--custom--radius--lg);
 	box-shadow: var(--wp--preset--shadow--sm);
 }
+.woocommerce-checkout #customer_details *,
+.woocommerce-checkout #order_review * { box-sizing: border-box; }
 
 /* Country and address line 2 are gone, so billing is one column with
-   paired name fields rather than Woo's two-column split. */
+   paired name fields rather than Woo's own two-column split. */
 .woocommerce-checkout .col2-set { grid-template-columns: 1fr; }
 .woocommerce-checkout .woocommerce-billing-fields__field-wrapper,
 .woocommerce-checkout .woocommerce-shipping-fields__field-wrapper {
@@ -398,12 +406,6 @@ h3#order_review_heading {
 	gap: 0 var(--wp--preset--spacing--40);
 }
 .woocommerce-checkout .form-row-wide { grid-column: 1 / -1; }
-@media (max-width: 600px) {
-	.woocommerce-checkout .woocommerce-billing-fields__field-wrapper,
-	.woocommerce-checkout .woocommerce-shipping-fields__field-wrapper {
-		grid-template-columns: 1fr;
-	}
-}
 
 .woocommerce-checkout h3 {
 	margin-block: 0 var(--wp--preset--spacing--40);
@@ -422,7 +424,7 @@ h3#order_review_heading {
 	padding-inline: 1.1rem;
 }
 
-/* Order summary. */
+/* Order summary table sheds its own borders inside the card. */
 .woocommerce-checkout #order_review table.shop_table {
 	border: 0;
 	border-radius: 0;
@@ -433,9 +435,11 @@ h3#order_review_heading {
 	padding-inline: 0;
 	border-block-start-color: var(--wp--preset--color--line);
 }
-.woocommerce-checkout #order_review table.shop_table thead th { background: transparent; }
+.woocommerce-checkout #order_review table.shop_table thead th,
 .woocommerce-checkout #order_review table.shop_table tfoot th,
-.woocommerce-checkout #order_review table.shop_table tfoot td { background: transparent; }
+.woocommerce-checkout #order_review table.shop_table tfoot td {
+	background: transparent;
+}
 .woocommerce-checkout #order_review .order-total td,
 .woocommerce-checkout #order_review .cart-subtotal td {
 	text-align: end;
@@ -444,25 +448,35 @@ h3#order_review_heading {
 }
 .woocommerce-checkout #order_review .order-total { font-size: var(--wp--preset--font-size--lg); }
 
-/* Payment becomes its own card beneath billing, as in the reference. */
+/* Payment: a section of the summary card, not a card of its own. */
 .woocommerce-checkout #payment {
-	grid-area: payment;
-	padding: var(--wp--preset--spacing--50);
-	background: var(--wp--preset--color--base);
-	border-radius: var(--wp--custom--radius--lg);
-	box-shadow: var(--wp--preset--shadow--sm);
+	background: transparent;
+	border-radius: 0;
+	padding: 0;
+	margin-block-start: var(--wp--preset--spacing--40);
+	padding-block-start: var(--wp--preset--spacing--40);
+	border-block-start: 1px solid var(--wp--preset--color--line);
 }
 .woocommerce-checkout #payment ul.payment_methods li {
-	border-radius: var(--wp--custom--radius--lg);
+	border-radius: var(--wp--custom--radius--md);
+	background: var(--wp--preset--color--surface);
+	border-color: transparent;
 }
 .woocommerce-checkout #payment .form-row.place-order { margin-block-end: 0; }
+.woocommerce-checkout #payment .woocommerce-privacy-policy-text {
+	font-size: var(--wp--preset--font-size--xs);
+	color: var(--wp--preset--color--muted);
+}
 
 @media (max-width: 900px) {
-	.woocommerce-checkout form.checkout {
-		grid-template-columns: 1fr;
-		grid-template-areas: "details" "summary" "payment";
-	}
+	.woocommerce-checkout form.checkout { grid-template-columns: 1fr; }
 	.woocommerce-checkout #order_review { position: static; }
+}
+@media (max-width: 600px) {
+	.woocommerce-checkout .woocommerce-billing-fields__field-wrapper,
+	.woocommerce-checkout .woocommerce-shipping-fields__field-wrapper {
+		grid-template-columns: 1fr;
+	}
 }
 
 /* Cart page gets the same card treatment for consistency. */

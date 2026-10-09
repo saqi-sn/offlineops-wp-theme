@@ -474,35 +474,19 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 [dir="ltr"] .woocommerce-ordering select,
 [dir="ltr"] .wp-block-woocommerce-catalog-sorting select { background-position: right .8rem center; }
 
-/* ---------- Static mini-cart stand-in (cart / checkout pages) ---------- */
-.hb-minicart-static {
-	display: inline-flex;
-	align-items: center;
-	gap: .4rem;
-	padding-inline: .2rem;
-	font-size: var(--wp--preset--font-size--xs);
-	color: var(--wp--preset--color--muted);
-	opacity: .55;
+/* ---------- Mini cart on the cart and checkout pages ----------
+ * Woo hides the button with visibility:hidden there. It still occupies its
+ * space, so the header keeps a gap where a control used to be, which reads
+ * as a rendering fault. Shown but inert instead: the shopper can see the
+ * cart control and see that it does nothing useful on this page.
+ */
+body.woocommerce-cart .wc-block-mini-cart__button,
+body.woocommerce-checkout .wc-block-mini-cart__button {
+	visibility: visible;
+	opacity: .45;
+	pointer-events: none;
 	cursor: default;
 }
-.hb-minicart-static__icon {
-	inline-size: 1.25rem;
-	block-size: 1.25rem;
-	background: currentColor;
-	-webkit-mask: var(--hb-cart-mask) center / contain no-repeat;
-	mask: var(--hb-cart-mask) center / contain no-repeat;
-}
-:root {
-	--hb-cart-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6h15l-1.5 9h-12z' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'/%3E%3Cpath d='M6 6 5 2H2' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='20' r='1.4'/%3E%3Ccircle cx='18' cy='20' r='1.4'/%3E%3C/svg%3E");
-}
-.hb-minicart-static__badge {
-	min-inline-size: 1.1rem;
-	padding-inline: .3rem;
-	text-align: center;
-	border-radius: var(--wp--custom--radius--pill);
-	background: var(--wp--preset--color--line);
-}
-
 /* ---------- Price direction ----------
  * Woo wraps amounts in <bdi>, whose UA style is unicode-bidi: isolate with
  * dir=auto. Persian WooCommerce rewrites the displayed price and drops that
