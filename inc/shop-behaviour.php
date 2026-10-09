@@ -212,12 +212,22 @@ add_filter( 'woocommerce_sale_flash', 'hirbod_sale_flash', 10, 3 );
  * in My Account, which never goes through the checkout filter at all.
  */
 function hirbod_address_field_order( array $fields ): array {
-	foreach ( array( 'state', 'city' ) as $i => $key ) {
+	// Province, then city, then street, then postcode — the order an
+	// Iranian address is given, and the order the dependent selects fill in.
+	$order = array(
+		'state'    => 60,
+		'city'     => 65,
+		'address_1' => 70,
+		'address_2' => 72,
+		'postcode' => 75,
+	);
+
+	foreach ( $order as $key => $priority ) {
 		// Match whichever key shape this filter hands us: the address-field
 		// filters use bare keys, the checkout filter prefixes them.
 		foreach ( array( $key, 'billing_' . $key, 'shipping_' . $key ) as $candidate ) {
 			if ( isset( $fields[ $candidate ] ) ) {
-				$fields[ $candidate ]['priority'] = 70 + ( $i * 5 );
+				$fields[ $candidate ]['priority'] = $priority;
 			}
 		}
 	}
