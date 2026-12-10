@@ -84,7 +84,8 @@ function offlineops_css_vars(): string {
 	foreach ( $vars as $k => $v ) {
 		$out .= sprintf( '%s:%s;', $k, $v );
 	}
-	return ':root{' . $out . '}';
+	// Core can print Global Styles after offlineops-app in block templates.
+	return 'html:root{' . $out . '}';
 }
 
 /** Front end. */
