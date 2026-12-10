@@ -123,13 +123,12 @@ function offlineops_address_format( array $formats ): array {
 add_filter( 'woocommerce_localisation_address_formats', 'offlineops_address_format' );
 
 /**
- * Does this request render anything WooCommerce?
+ * Does this request need WooCommerce storefront assets?
  *
- * Shared by the rules below so they cannot drift apart. Deliberately
- * generous: the front page carries product grids, the cart page carries
- * cross-sells, and search can return products.
+ * Homepage product grids still use AJAX add-to-cart, but their block and
+ * theme styles do not need the legacy PHP template stylesheets.
  */
-function offlineops_is_shop_context(): bool {
+function offlineops_is_shop_context( bool $include_front_page = true ): bool {
 	if ( ! function_exists( 'is_woocommerce' ) ) {
 		return false;
 	}
@@ -138,16 +137,17 @@ function offlineops_is_shop_context(): bool {
 		|| is_checkout()
 		|| is_account_page()
 		|| is_wc_endpoint_url()
-		|| is_front_page()          // product grids
+		|| ( $include_front_page && is_front_page() )
 		|| is_search();
 
 	/**
-	 * Force the shop assets onto a page this cannot detect — a custom page
-	 * built with a product block, for instance.
+	 * Force the shop assets onto a page that needs them, such as a custom
+	 * homepage that uses classic WooCommerce shortcodes.
 	 *
-	 * @param bool $shop Whether this request renders WooCommerce output.
+	 * @param bool $shop               Whether to keep WooCommerce assets for this request.
+	 * @param bool $include_front_page Whether the front page qualifies on its own.
 	 */
-	return (bool) apply_filters( 'offlineops_is_shop_context', $shop );
+	return (bool) apply_filters( 'offlineops_is_shop_context', $shop, $include_front_page );
 }
 
 /* -------------------------------------------------------------------------

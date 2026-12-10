@@ -6,7 +6,7 @@ Read this file at the start of a session. Before wrapping up a material change, 
 
 ## Current status
 
-- **Theme `0.16.0` adds on-demand GitHub release updates and has not been published or deployed to `asminmoda.ir`.** The version bump refreshes versioned assets; purge any full-page or CDN HTML cache after deploy. Local storefront: `http://localhost:10023/`, WooCommerce `11.3.1`.
+- **Theme `0.16.0` adds on-demand GitHub release updates and has not been published or deployed to `asminmoda.ir`.** It also defaults to the lightweight header drawer and skips WooCommerce’s three classic stylesheets on the homepage, while retaining AJAX add-to-cart and Woo block styles. Production was observed serving the stock mini-cart and the older separate `fonts.css`. Remove any explicit `OFFLINEOPS_LIGHT_CART = false` override to use the new default. Local storefront: `http://localhost:10023/`, WooCommerce `11.3.1`.
 - Check `git status` before editing or packaging. For future releases, bump `style.css` with SemVer and use a matching `vMAJOR.MINOR.PATCH` tag. The release workflow builds `offlineops-MAJOR.MINOR.PATCH.zip`; see `README.md`. The public repo has no published release, so the manual-only change stays in `0.16.0`. Only the Themes check button queries GitHub; WordPress reuses the last successful result and OfflineOps auto-install is disabled.
 - The earlier missing-CSS issue was separate: ASE was suppressing `theme.json` Global Styles. The user confirmed it was fixed. Keep ASE's frontend block-style suppression off.
 
@@ -24,6 +24,8 @@ Read this file at the start of a session. Before wrapping up a material change, 
 - **Checkout:** The classic checkout omits billing and shipping company fields; My Account is unchanged. The different-shipping-address checkbox is 14px with a larger clickable label. The order review stacks under the address form on mobile.
 
 ## Verified locally
+
+- The homepage no longer requests `woocommerce-layout-rtl.css`, `woocommerce-smallscreen-rtl.css`, or `woocommerce-rtl.css`; Shop, Product, Cart, Checkout, and My Account still request all three. The mobile homepage (390px) retained the same measured header, row, and button sizes with no horizontal overflow. AJAX add-to-cart updated the badge and opened the lightweight drawer; quantity change, removal, and checkout rendering passed. PHP lint, default/opt-out checks for the cart flag, and `git diff --check` passed. No production settings changed and no new PageSpeed measurement was taken.
 
 - `0.16.0` updater: PHP lint, `git diff --check`, and an inspected test ZIP passed. Stubbed WordPress checks covered permissions and nonce, new/equal/older releases, GitHub errors, missing or unexpected assets, and rejected ZIP folder/version mismatches. The manual-only regression checks also confirmed zero GitHub requests from the core update hook with or without a saved result, and that auto-install is blocked only for OfflineOps. LocalWP was offline during this change, and GitHub had no published releases, so the live admin download/install path has not been smoke-tested.
 
@@ -44,7 +46,7 @@ Read this file at the start of a session. Before wrapping up a material change, 
 
 ## Next: production deployment and smoke test
 
-1. Publish `v0.16.0`, then manually deploy the complete `0.16.0` theme (the bootstrap install for future updates) to `asminmoda.ir`, including new files. If syncing by file, explicitly remove the obsolete `templates/single-product.html` and `templates/page-cart.html`. Purge caches. Do not rerun the demo catalog seeder just to deploy the theme.
+1. Publish `v0.16.0`, then manually deploy the complete `0.16.0` theme (the bootstrap install for future updates) to `asminmoda.ir`, including new files. If syncing by file, explicitly remove the obsolete `templates/single-product.html` and `templates/page-cart.html`. Ensure any full-page cache bypasses logged-in visitors and WooCommerce cart/session cookies, then purge caches. Verify the stock mini-cart module and three classic Woo RTL stylesheets are absent from the homepage before rerunning mobile PageSpeed. Do not rerun the demo catalog seeder just to deploy the theme.
 2. In **Appearance → Themes**, run **Check for OfflineOps updates** and confirm `0.16.0` reports as current once its release is published. Verify an actual update from the next release on staging first. On production, verify Global Styles, the homepage hero width and RTL arrows, and the mobile hamburger. Confirm **Appearance → Menus** is available and the assigned menus render. Check that the selected homepage categories appear and the global switch hides the entire slider without clearing the selection.
 3. Smoke-test the classic Cart on desktop and mobile: check the columns, add an item, change its quantity, remove it, and confirm the checkout link still works. Check that checkout omits the company field and, if separate shipping is enabled, that the checkbox reveals the shipping form. Also check a product with native variation dropdowns and an RTL gallery with more than four photos. Record what was deployed and verified here.
 

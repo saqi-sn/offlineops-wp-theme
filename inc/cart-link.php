@@ -1,8 +1,6 @@
 <?php
 /**
- * A cart link and drawer that do not cost six megabytes.
- *
- * PROTOTYPE. Off by default; see offlineops_light_cart_enabled().
+ * Lightweight storefront cart link and drawer.
  *
  * The problem it replaces: woocommerce/mini-cart renders cheaply while the
  * cart is empty, and the moment it is not, lazy-loads the whole WooCommerce
@@ -33,13 +31,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Whether to swap the block mini-cart for the light one.
  *
- * A prototype, so it is off unless asked for — flip it with:
- *     add_filter( 'offlineops_light_cart_enabled', '__return_true' );
- * or define OFFLINEOPS_LIGHT_CART in wp-config.php to compare the two
- * without editing theme code.
+ * Set OFFLINEOPS_LIGHT_CART to false in wp-config.php or return false from
+ * the offlineops_light_cart_enabled filter to restore WooCommerce's mini-cart.
  */
 function offlineops_light_cart_enabled(): bool {
-	$on = defined( 'OFFLINEOPS_LIGHT_CART' ) ? (bool) OFFLINEOPS_LIGHT_CART : false;
+	$on = defined( 'OFFLINEOPS_LIGHT_CART' ) ? (bool) OFFLINEOPS_LIGHT_CART : true;
 
 	/**
 	 * @param bool $on Whether the light cart link replaces the block mini-cart.
@@ -300,9 +296,8 @@ function offlineops_set_cart_item_quantity( WP_REST_Request $request ) {
 /**
  * Swap the block mini-cart out at render time.
  *
- * Done here rather than by editing parts/header.html so the two can be
- * compared by flipping one constant, and so reverting the prototype leaves no
- * trace in the template.
+ * Also covers saved templates that still contain the stock block, without
+ * rewriting their content.
  */
 function offlineops_swap_mini_cart( $pre, $parsed_block ) {
 	if ( 'woocommerce/mini-cart' !== ( $parsed_block['blockName'] ?? '' ) ) {

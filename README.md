@@ -29,6 +29,10 @@ The theme's WooCommerce collections render product cards in PHP (`inc/product-ca
 
 Product detail pages use `single-product.php` and WooCommerce’s native product hooks, not the Site Editor. The photo gallery keeps WooCommerce’s zoom and lightbox, with up to four thumbnails per page. The WooCommerce-assigned Cart page uses `templates/page-cart.php` and the native classic cart form, regardless of the page slug or saved Cart blocks. Checkout is unchanged.
 
+The header uses OfflineOps’ lightweight cart drawer by default. To restore WooCommerce’s mini-cart, set `define( 'OFFLINEOPS_LIGHT_CART', false );` in `wp-config.php`. If you use full-page caching, bypass it for logged-in visitors and requests with WooCommerce cart/session cookies: the drawer renders each shopper’s cart in the page HTML. Purge cached pages after switching drawers.
+
+The homepage skips WooCommerce’s legacy template stylesheets but keeps block styles and AJAX add-to-cart. If a custom homepage needs the legacy styles (for example, for a WooCommerce shortcode), return `true` from the `offlineops_is_shop_context` filter on that page.
+
 ## How the colour system works
 
 `theme.json` declares the palette, and WordPress generates

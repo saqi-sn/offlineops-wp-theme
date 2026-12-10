@@ -70,17 +70,11 @@ function offlineops_disable_emoji(): void {
 add_action( 'init', 'offlineops_disable_emoji' );
 
 /* -------------------------------------------------------------------------
- * 2. WooCommerce classic stylesheets off where Woo renders nothing
+ * 2. WooCommerce classic stylesheets off outside shop routes
  *
- * woocommerce-layout, woocommerce-smallscreen and woocommerce-general are for
- * Woo's legacy PHP templates. On the about and contact pages the only Woo
- * output is the header mini-cart and account icon, both block-based and
- * styled by wc-blocks-style, so these three are downloaded and never match
- * a single element.
- *
- * The theme's own woo-classic.css is already loaded only on the account,
- * cart, checkout and endpoint pages (inc/shop-behaviour.php), so this cannot
- * strand it without the Woo base it overrides.
+ * The storefront homepage uses block and theme CSS for its product grids.
+ * Keep the legacy styles on WooCommerce routes, even if one is set as the
+ * homepage. Leave WooCommerce's block styles to the blocks that need them.
  * ---------------------------------------------------------------------- */
 function offlineops_drop_classic_woo_css( $styles ) {
 	// offlineops_is_shop_context() ships in shop-behaviour.php, which only loads
@@ -88,7 +82,7 @@ function offlineops_drop_classic_woo_css( $styles ) {
 	if ( ! function_exists( 'offlineops_is_shop_context' ) ) {
 		return $styles;
 	}
-	if ( ! is_array( $styles ) || offlineops_is_shop_context() ) {
+	if ( ! is_array( $styles ) || offlineops_is_shop_context( false ) ) {
 		return $styles;
 	}
 	unset(
@@ -141,7 +135,7 @@ add_filter( 'wc_order_attribution_allow_tracking', '__return_false' );
  * else that genuinely asks for it still gets it.
  * ---------------------------------------------------------------------- */
 function offlineops_drop_classic_woo_js(): void {
-	// Same reasoning as the stylesheet pass above.
+	// Unlike the classic styles, these scripts are needed by homepage AJAX buttons.
 	if ( ! function_exists( 'offlineops_is_shop_context' ) || offlineops_is_shop_context() ) {
 		return;
 	}
