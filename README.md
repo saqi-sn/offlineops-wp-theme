@@ -44,6 +44,12 @@ LocalWP site `hirbod` → `hirbod.local`. PHP 8.2.29, MySQL 8.0.35, nginx.
 Outgoing mail is caught by LocalWP's Mailpit, so WooCommerce order emails can
 be inspected without configuring SMTP.
 
+## Updates and releases
+
+Install version `0.16.0` once in the existing `wp-content/themes/offlineops` folder. On a site using OfflineOps (or its child theme), open **Appearance → Themes** (or **Network Admin → Themes**) and click **Check for OfflineOps updates**. If a newer release is available, click WordPress’s **Update now** link. Only the check button looks for releases on GitHub. WordPress can reuse the last successful result without checking GitHub again, and OfflineOps never installs an update automatically. No GitHub token or updater plugin is needed on the site. Updates replace the theme files, so keep site-specific code in a child theme and back up before updating. Do not run the updater on a Git checkout you want to keep.
+
+Stable release versions use `MAJOR.MINOR.PATCH` in `style.css`: bump PATCH for fixes, MINOR for new features, and MAJOR for breaking changes. `style.css` also drives the theme’s asset cache version. Put the version bump in the release commit, then tag it `vMAJOR.MINOR.PATCH` (for example, `v0.16.0`) and push that tag. The GitHub Actions release workflow checks that the version matches and publishes **OfflineOps MAJOR.MINOR.PATCH** with the `offlineops-MAJOR.MINOR.PATCH.zip` asset. The ZIP contains a single `offlineops/` folder. Do not replace an already published version or use GitHub’s automatic source-code ZIP as the update package.
+
 ## Conventions
 
 - CSS uses logical properties (`padding-inline`, `margin-block`) so the layout

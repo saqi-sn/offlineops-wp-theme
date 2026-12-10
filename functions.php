@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OFFLINEOPS_VERSION', wp_get_theme()->get( 'Version' ) );
+define( 'OFFLINEOPS_VERSION', wp_get_theme( get_template() )->get( 'Version' ) );
 define( 'OFFLINEOPS_DIR', get_template_directory() );
 define( 'OFFLINEOPS_URI', get_template_directory_uri() );
 
@@ -30,6 +30,7 @@ function offlineops_woo_active(): bool {
 	return class_exists( 'WooCommerce' );
 }
 
+require_once OFFLINEOPS_DIR . '/inc/theme-updates.php';
 require_once OFFLINEOPS_DIR . '/inc/options-page.php';
 require_once OFFLINEOPS_DIR . '/inc/css-variables.php';
 require_once OFFLINEOPS_DIR . '/inc/site-chrome.php';
