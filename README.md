@@ -38,6 +38,12 @@ propagates everywhere the token is used — front end and editor — with no
 theme.json edit. `primary-dark` is derived from `primary`, and the text colour
 on brand surfaces is picked by WCAG luminance rather than assumed white.
 
+## Storefront fonts
+
+Install or upload a font in **Appearance → Fonts** (or **Manage fonts** in the Site Editor on older WordPress versions). Then go to **Appearance → Editor → Styles → Typography → Text**, select the font family, and save. Headings and blocks with an explicit font setting keep that choice until you change or reset it. Reset the global text font to return to the bundled IRANYekanX default.
+
+Choose a font with Persian glyphs and the weights you need. Unlike IRANYekanX FaNum, some fonts display Latin digits as Latin, including in WooCommerce price filters.
+
 ## Local development
 
 LocalWP site `hirbod` → `http://localhost:10023/` in localhost routing mode. PHP 8.2.29, MySQL 8.0.35, nginx.

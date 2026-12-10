@@ -145,12 +145,14 @@ add_filter( 'woocommerce_has_block_template', static function ( bool $has_templa
 }, 10, 2 );
 
 /**
- * Preload the variable font.
- *
- * font-display:swap means text paints in a fallback first; preloading starts
- * the fetch in the document head so that swap happens as early as possible.
+ * Preload the bundled font only when it is the active global text face.
  */
 function offlineops_preload_font(): void {
+	$family = wp_get_global_styles( array( 'typography', 'fontFamily' ), array( 'transforms' => array( 'resolve-variables' ) ) );
+	if ( ! is_string( $family ) || 'IRANYekanX' !== trim( explode( ',', $family, 2 )[0], " \"'" ) ) {
+		return;
+	}
+
 	printf(
 		'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
 		esc_url( get_theme_file_uri( 'assets/fonts/IRANYekanX-FaNum-VF.woff2' ) )
