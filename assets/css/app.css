@@ -162,7 +162,7 @@ html:has(.oo-search[open]) { overflow: hidden; }
 
 @media (max-width: 760px), (pointer: coarse) {
 	.oo-header__inner { column-gap: .5rem; }
-	.oo-header__toggle:not([hidden]), .oo-header__close {
+	.oo-header__toggle, .oo-header__close {
 		display: inline-grid;
 		place-items: center;
 		inline-size: 44px;
@@ -174,7 +174,7 @@ html:has(.oo-search[open]) { overflow: hidden; }
 		color: inherit;
 		cursor: pointer;
 	}
-	.oo-header__toggle:not([hidden]) + .oo-header__nav { display: none; }
+	.oo-header__inner > .oo-header__nav { display: none; }
 	.oo-header__inner > .oo-header__nav { order: 1; flex-basis: 100%; }
 	.oo-header__nav > .oo-chrome-menu { flex-direction: column; align-items: stretch; }
 	.oo-header__nav .sub-menu { margin-inline-start: .8rem; padding-inline-start: .4rem; border-inline-start: 1px solid var(--wp--preset--color--line); }
@@ -228,6 +228,11 @@ html:has(.oo-search[open]) { overflow: hidden; }
 	@media (prefers-reduced-motion: no-preference) {
 		.oo-header__dialog[open] { animation: oo-header-slide-in .25s ease-out; }
 	}
+}
+
+@media (scripting: none) {
+	.oo-header__inner > .oo-header__toggle { display: none; }
+	.oo-header__inner > .oo-header__nav { display: block; }
 }
 
 @media (max-width: 600px) {

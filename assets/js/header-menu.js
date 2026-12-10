@@ -70,7 +70,5 @@
 				closeMenu();
 			}
 		} );
-
-		toggle.hidden = false;
 	} );
 }() );

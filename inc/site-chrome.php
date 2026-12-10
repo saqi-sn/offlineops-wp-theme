@@ -183,7 +183,7 @@ function offlineops_render_header(): string {
 	$search_id     = wp_unique_id( 'oo-search-dialog-' );
 	$search_input  = wp_unique_id( 'oo-search-input-' );
 	$logo = (int) offlineops_option( 'logo' ) ?: (int) get_theme_mod( 'custom_logo' );
-	$image = $logo ? wp_get_attachment_image( $logo, 'full', false, array( 'alt' => $name ) ) : '';
+	$image = $logo ? wp_get_attachment_image( $logo, 'full', false, array( 'alt' => $name, 'fetchpriority' => 'auto' ) ) : '';
 	ob_start();
 	?>
 	<header class="oo-header">
@@ -195,7 +195,7 @@ function offlineops_render_header(): string {
 					echo esc_html( $name );
 				}
 			?></a>
-			<button type="button" class="oo-header__toggle" aria-controls="<?php echo esc_attr( $menu_id ); ?>" aria-expanded="false" aria-haspopup="dialog" aria-label="<?php esc_attr_e( 'منوی اصلی', 'offlineops' ); ?>" hidden>
+			<button type="button" class="oo-header__toggle" aria-controls="<?php echo esc_attr( $menu_id ); ?>" aria-expanded="false" aria-haspopup="dialog" aria-label="<?php esc_attr_e( 'منوی اصلی', 'offlineops' ); ?>">
 				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
 			</button>
 			<?php offlineops_chrome_menu( 'header' ); ?>

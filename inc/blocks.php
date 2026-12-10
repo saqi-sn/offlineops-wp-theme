@@ -205,14 +205,15 @@ function offlineops_render_slider( array $attrs = array() ): string {
 				'full',
 				false,
 				array(
-					'class'    => 'oo-slider__img',
+					'class'         => 'oo-slider__img',
 					// The first slide is above the fold on the home page;
 					// lazy-loading it would delay LCP.
-					'loading'  => 0 === $i ? 'eager' : 'lazy',
+					'loading'       => 0 === $i ? 'eager' : 'lazy',
+					'fetchpriority' => 0 === $i && is_front_page() ? 'high' : false,
 					// Match the theme's wide layout, gutters and mobile slider inset.
-					'sizes'    => '(max-width: 600px) calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem) - 1rem), min(1240px, calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem)))',
-					'decoding' => 'async',
-					'alt'      => $slide['title'],
+					'sizes'         => '(max-width: 600px) calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem) - 1rem), min(1240px, calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem)))',
+					'decoding'      => 'async',
+					'alt'           => $slide['title'],
 				)
 			);
 		}
