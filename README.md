@@ -40,7 +40,7 @@ on brand surfaces is picked by WCAG luminance rather than assumed white.
 
 ## Local development
 
-LocalWP site `hirbod` → `hirbod.local`. PHP 8.2.29, MySQL 8.0.35, nginx.
+LocalWP site `hirbod` → `http://localhost:10023/` in localhost routing mode. PHP 8.2.29, MySQL 8.0.35, nginx.
 Outgoing mail is caught by LocalWP's Mailpit, so WooCommerce order emails can
 be inspected without configuring SMTP.
 
@@ -54,8 +54,12 @@ Stable release versions use `MAJOR.MINOR.PATCH` in `style.css`: bump PATCH for f
 
 - CSS uses logical properties (`padding-inline`, `margin-block`) so the layout
   flips correctly under RTL.
-- All motion is wrapped in `prefers-reduced-motion`, and `reveal.js` reveals
-  everything if `IntersectionObserver` is missing — content is never hidden by
-  a script failure.
-- Adding an options field means editing the array in `offlineops_fields()` only;
-  the form, defaults and sanitizer are all generated from it.
+- Content is visible by default. `reveal.js` only animates below-the-fold elements when `IntersectionObserver` is available and reduced motion is off.
+- Slider and horizontal row assets load when the corresponding blocks render. Keep shared styles cacheable in `assets/css/app.css`.
+- Adding an options field means editing the array in `offlineops_fields()` only; the form, defaults and sanitizer are all generated from it.
+
+## Release checks
+
+- **Accessibility:** On Home, Shop, Product, Search, Cart and Checkout, test keyboard-only navigation, visible focus, and skip links. Open and dismiss the mobile menu, product search, and cart drawer; check that focus returns to the opener. Verify that search landmarks have distinct names, and check Persian/RTL reflow at 400% zoom and with reduced motion enabled.
+- **Storefront:** On a narrow viewport, verify slider navigation, responsive image selection and row scrolling. Test add-to-cart from the catalog, a product page and a custom landing page with a product collection, then test cart quantity changes and checkout. For a custom page that needs classic WooCommerce assets, use the `offlineops_is_shop_context` filter rather than enabling the assets globally.
+- **Font licensing:** The bundled IRANYekanX FaNum variable font was licensed for this project. A theme ZIP includes it; verify redistribution and additional-store rights before shipping the ZIP to other sites. The theme's GPL header does not establish those font rights.

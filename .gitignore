@@ -13,3 +13,4 @@ Thumbs.db
 # Never commit site data — the theme is the only versioned artifact
 *.sql
 *.sql.gz
+ipsum.1.0/

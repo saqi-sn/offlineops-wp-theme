@@ -75,7 +75,16 @@
 				{
 					"slug": "sans",
 					"name": "IRANYekanX",
-					"fontFamily": "IRANYekanX, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+					"fontFamily": "IRANYekanX, ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+										"fontFace": [
+											{
+												"fontFamily": "IRANYekanX",
+												"fontStyle": "normal",
+												"fontWeight": "100 1000",
+												"fontDisplay": "swap",
+												"src": [ "file:./assets/fonts/IRANYekanX-FaNum-VF.woff2" ]
+											}
+										]
 				},
 				{
 					"slug": "mono",

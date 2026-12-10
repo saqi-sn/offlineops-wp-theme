@@ -223,7 +223,7 @@ function offlineops_render_header(): string {
 				<dialog class="oo-search" id="<?php echo esc_attr( $search_id ); ?>" aria-label="<?php esc_attr_e( 'جستجوی محصولات', 'offlineops' ); ?>" data-endpoint="<?php echo esc_url( rest_url( 'offlineops/v1/products' ) ); ?>">
 					<div class="oo-search__panel">
 						<button type="button" class="oo-search__close" aria-label="<?php esc_attr_e( 'بستن جستجو', 'offlineops' ); ?>">×</button>
-						<form class="oo-search__form" id="<?php echo esc_attr( $search_input . '-form' ); ?>" role="search" action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get">
+						<form class="oo-search__form" id="<?php echo esc_attr( $search_input . '-form' ); ?>" role="search" aria-label="<?php esc_attr_e( 'جستجوی محصولات فروشگاه', 'offlineops' ); ?>" action="<?php echo esc_url( home_url( '/' ) ); ?>" method="get">
 							<input type="hidden" name="post_type" value="product">
 							<label for="<?php echo esc_attr( $search_input ); ?>"><?php esc_html_e( 'جستجوی محصولات', 'offlineops' ); ?></label>
 							<input id="<?php echo esc_attr( $search_input ); ?>" class="oo-search__input" type="search" name="s" maxlength="100" required autocomplete="off" autofocus placeholder="<?php esc_attr_e( 'نام محصول را بنویسید…', 'offlineops' ); ?>">
@@ -239,6 +239,22 @@ function offlineops_render_header(): string {
 	<?php
 	return ob_get_clean();
 }
+
+// Core can render the Search block as either a <form> or a <search> landmark.
+add_filter( 'render_block_core/search', static function ( string $html, array $block ): string {
+	$tag = new WP_HTML_Tag_Processor( $html );
+	while ( $tag->next_tag() ) {
+		if ( 'SEARCH' !== $tag->get_tag() && 'search' !== $tag->get_attribute( 'role' ) ) {
+			continue;
+		}
+		if ( null === $tag->get_attribute( 'aria-label' ) && null === $tag->get_attribute( 'aria-labelledby' ) ) {
+			$label = trim( wp_strip_all_tags( $block['attrs']['label'] ?? '' ) );
+			$tag->set_attribute( 'aria-label', $label ?: __( 'جستجو در سایت', 'offlineops' ) );
+		}
+		return $tag->get_updated_html();
+	}
+	return $html;
+}, 10, 2 );
 
 function offlineops_render_footer(): string {
 	$name = get_bloginfo( 'name' );

@@ -79,7 +79,7 @@ function offlineops_setup(): void {
 	add_theme_support( 'wc-product-gallery-lightbox' );
 	add_theme_support( 'wc-product-gallery-slider' );
 
-	add_editor_style( array( 'assets/css/app.css', 'assets/css/editor.css' ) );
+	add_editor_style( array( 'assets/css/app.css', 'assets/css/slider.css', 'assets/css/product-row.css', 'assets/css/editor.css' ) );
 
 	load_theme_textdomain( 'offlineops', OFFLINEOPS_DIR . '/languages' );
 }
@@ -100,19 +100,7 @@ add_filter( 'frontpage_template_hierarchy', function ( array $templates ): array
  * files only hold what tokens cannot express (animation, a few components).
  */
 function offlineops_assets(): void {
-	wp_enqueue_style(
-		'offlineops-fonts',
-		OFFLINEOPS_URI . '/assets/css/fonts.css',
-		array(),
-		OFFLINEOPS_VERSION
-	);
-
-	wp_enqueue_style(
-		'offlineops-app',
-		OFFLINEOPS_URI . '/assets/css/app.css',
-		array( 'offlineops-fonts' ),
-		OFFLINEOPS_VERSION
-	);
+	wp_enqueue_style( 'offlineops-app', OFFLINEOPS_URI . '/assets/css/app.css', array(), OFFLINEOPS_VERSION );
 
 	wp_enqueue_script( 'offlineops-header-menu', OFFLINEOPS_URI . '/assets/js/header-menu.js', array(), OFFLINEOPS_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
 	if ( offlineops_woo_active() ) {
@@ -123,16 +111,6 @@ function offlineops_assets(): void {
 	wp_enqueue_script(
 		'offlineops-reveal',
 		OFFLINEOPS_URI . '/assets/js/reveal.js',
-		array(),
-		OFFLINEOPS_VERSION,
-		array( 'strategy' => 'defer', 'in_footer' => true )
-	);
-
-	// Arrows for the horizontal product and category rows. They scroll natively
-	// without this; it only adds buttons for people on a mouse.
-	wp_enqueue_script(
-		'offlineops-product-row',
-		OFFLINEOPS_URI . '/assets/js/product-row.js',
 		array(),
 		OFFLINEOPS_VERSION,
 		array( 'strategy' => 'defer', 'in_footer' => true )
@@ -175,7 +153,7 @@ add_filter( 'woocommerce_has_block_template', static function ( bool $has_templa
 function offlineops_preload_font(): void {
 	printf(
 		'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
-		esc_url( OFFLINEOPS_URI . '/assets/fonts/IRANYekanX-FaNum-VF.woff2' )
+		esc_url( get_theme_file_uri( 'assets/fonts/IRANYekanX-FaNum-VF.woff2' ) )
 	);
 }
 add_action( 'wp_head', 'offlineops_preload_font', 1 );

@@ -1,0 +1,132 @@
+/* ---------- Category slider ---------- */
+.oo-categories { max-inline-size: 100%; }
+.oo-cats {
+	--oo-cat-cols: 3;
+	--oo-cat-gap: var(--wp--preset--spacing--40);
+	display: flex;
+	justify-content: safe center;
+	gap: var(--oo-cat-gap);
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	scroll-snap-type: inline proximity;
+	padding: .25rem .25rem .75rem;
+}
+.oo-cat {
+	flex: 0 0 calc((100% - (var(--oo-cat-cols) - 1) * var(--oo-cat-gap)) / var(--oo-cat-cols));
+	min-inline-size: 8rem;
+	scroll-snap-align: start;
+	display: block;
+	text-decoration: none;
+	color: inherit;
+}
+.oo-cat__media { max-inline-size: 172px; margin-inline: auto; }
+@media (min-width: 1024px) {
+	.oo-cats { --oo-cat-cols: 5; }
+}
+@media (max-width: 600px) {
+	.oo-cat { flex-basis: clamp(8rem, 38%, 10rem); }
+}
+.oo-cats:focus-visible { outline-offset: -.15rem; }
+
+.oo-cat__media {
+	display: block;
+	position: relative;
+	aspect-ratio: 1 / 1;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--wp--preset--color--surface-alt);
+	transition: box-shadow var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
+}
+.oo-cat__img {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+	transition: transform var(--wp--custom--transition--slow) var(--wp--custom--transition--ease);
+}
+@media (hover: hover) {
+	.oo-cat:hover .oo-cat__media { box-shadow: 0 0 0 3px var(--wp--preset--color--primary); }
+	.oo-cat:hover .oo-cat__img { transform: scale(1.06); }
+}
+.oo-cat__body { display: block; margin-block-start: var(--wp--preset--spacing--30); text-align: center; }
+.oo-cat__name { display: block; font-size: var(--wp--preset--font-size--sm); font-weight: 600; line-height: 1.6; }
+.oo-cat__count { display: block; margin-block-start: .1rem; font-size: var(--wp--preset--font-size--xs); color: var(--wp--preset--color--muted); }
+@media (prefers-reduced-motion: reduce) {
+	.oo-cat__img, .oo-cat__media { transition: none; }
+}
+
+/* ---------- Product rows as sliders ----------
+ * The home page rows scroll sideways instead of wrapping. The track shows
+ * 4.3 cards on purpose: the fractional card is the affordance — a row of
+ * exactly four looks complete and nobody tries to scroll it.
+ *
+ * Native overflow scrolling, like the hero and the category tiles. Under RTL
+ * the browser already starts the track at the right and runs scrollLeft
+ * negative; anything doing its own sign maths gets this wrong, so the arrows
+ * in product-row.js scroll by a measured delta rather than an absolute offset.
+ *
+ * The arrows are a progressive enhancement injected by that script. Without
+ * JavaScript the row is still a perfectly good scroller — it just scrolls by
+ * swipe, trackpad, scrollbar and keyboard instead.
+ */
+.oo-row .wc-block-product-template {
+	--oo-row-n: 4.3;
+	--oo-row-gap: var(--wp--preset--spacing--40);
+
+	display: flex;
+	flex-wrap: nowrap;
+	gap: var(--oo-row-gap);
+	/* Woo's displayLayout emits a grid; this row is a flex track instead. */
+	grid-template-columns: none;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	scroll-snap-type: x proximity;
+	/* Room for the card's hover lift and shadow, which would otherwise be
+	   clipped by the scroll container. */
+	padding-block: 4px 14px;
+	scrollbar-width: none;
+}
+
+.oo-row .wc-block-product-template::-webkit-scrollbar { display: none; }
+
+.oo-row .wc-block-product-template > li {
+	flex: 0 0 calc(
+		(100% - (var(--oo-row-n) - 1) * var(--oo-row-gap)) / var(--oo-row-n)
+	);
+	scroll-snap-align: start;
+	/* Woo sets a width on the grid child; in a flex track it fights the basis. */
+	inline-size: auto;
+	max-inline-size: none;
+}
+
+@media (max-width: 1100px) { .oo-row .wc-block-product-template { --oo-row-n: 3.3; } }
+@media (max-width: 782px)  { .oo-row .wc-block-product-template { --oo-row-n: 2.3; } }
+@media (max-width: 560px)  { .oo-row .wc-block-product-template { --oo-row-n: 1.4; } }
+
+/* Compact rows keep the arrows together above the track. */
+.oo-row__nav {
+	display: flex;
+	gap: .4rem;
+	justify-content: flex-end;
+	margin-block-end: var(--wp--preset--spacing--30);
+}
+
+.oo-row__nav[hidden] { display: none; }
+.oo-row__nav:not([hidden]) + .wc-block-product-template { margin-block-start: 0; }
+
+@media (min-width: 1024px) {
+	.oo-row, .oo-categories { position: relative; }
+	.oo-row__nav {
+		position: absolute;
+		z-index: 1;
+		inset-block-start: 50%;
+		inset-inline: -2.25rem;
+		transform: translateY(-50%);
+		justify-content: space-between;
+		margin: 0;
+		pointer-events: none;
+	}
+	.alignfull > .oo-row__nav { inset-inline: .25rem; }
+	.oo-row__nav .oo-row__arrow { pointer-events: auto; }
+}

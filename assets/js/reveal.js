@@ -1,10 +1,6 @@
 /*
- * Scroll reveal. Adds .is-visible to .oo-reveal elements as they enter view.
- * .oo-reveal is the hook patterns use, because the block editor exposes a
- * className field but not arbitrary data attributes.
- * No-ops entirely when the visitor prefers reduced motion, and reveals
- * everything up front if IntersectionObserver is unavailable, so content is
- * never hidden by a failure.
+ * Scroll reveal is opt-in after startup: only elements below the viewport
+ * are hidden, so first paint and no-JavaScript rendering stay visible.
  */
 ( function () {
 	'use strict';
@@ -14,16 +10,7 @@
 		return;
 	}
 
-	var reduced = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
-
-	function showAll() {
-		Array.prototype.forEach.call( nodes, function ( el ) {
-			el.classList.add( 'is-visible' );
-		} );
-	}
-
-	if ( reduced || ! ( 'IntersectionObserver' in window ) ) {
-		showAll();
+	if ( window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches || ! ( 'IntersectionObserver' in window ) ) {
 		return;
 	}
 
@@ -37,16 +24,20 @@
 					delay = parseInt( el.getAttribute( 'data-reveal-delay' ) || '0', 10 );
 
 				setTimeout( function () {
-					el.classList.add( 'is-visible' );
+					el.classList.remove( 'is-reveal-pending' );
 				}, delay );
 
 				io.unobserve( el );
 			} );
 		},
-		{ rootMargin: '0px 0px -12% 0px', threshold: 0.1 }
+		{ threshold: 0 }
 	);
 
-	Array.prototype.forEach.call( nodes, function ( el ) {
+	var belowFold = Array.prototype.filter.call( nodes, function ( el ) {
+		return el.getBoundingClientRect().top >= window.innerHeight;
+	} );
+	belowFold.forEach( function ( el ) {
 		io.observe( el );
+		el.classList.add( 'is-reveal-pending' );
 	} );
 }() );

@@ -128,20 +128,35 @@ function offlineops_render_home_product_rows( array $attrs ): string {
 	return do_blocks( ob_get_clean() );
 }
 
+function offlineops_enqueue_row_assets(): void {
+	wp_enqueue_style( 'offlineops-product-row', OFFLINEOPS_URI . '/assets/css/product-row.css', array( 'offlineops-app' ), OFFLINEOPS_VERSION );
+	wp_enqueue_script( 'offlineops-product-row', OFFLINEOPS_URI . '/assets/js/product-row.js', array(), OFFLINEOPS_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+}
+
+// Match rendered rows, including collections inserted in saved patterns and templates.
+add_filter( 'render_block_woocommerce/product-collection', static function ( string $html, array $block ): string {
+	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '', -1, PREG_SPLIT_NO_EMPTY );
+	if ( in_array( 'oo-row', $classes, true ) ) {
+		offlineops_enqueue_row_assets();
+	}
+	return $html;
+}, 10, 2 );
+
 function offlineops_render_slider( array $attrs = array() ): string {
 	$slides = offlineops_slides();
 
-	if ( empty( $slides ) ) {
-		// Only nag someone who can actually fix it.
-		if ( current_user_can( OFFLINEOPS_CAP ) ) {
-			return sprintf(
-				'<div class="oo-slider oo-slider--empty alignwide"><p>%s</p></div>',
-				esc_html__( 'اسلایدی تعریف نشده است. از «تنظیمات فروشگاه» اسلایدها را اضافه کنید.', 'offlineops' )
-			);
-		}
+	// Only show the empty state to someone who can configure slides.
+	if ( empty( $slides ) && ! current_user_can( OFFLINEOPS_CAP ) ) {
 		return '';
 	}
 
+	wp_enqueue_style( 'offlineops-slider', OFFLINEOPS_URI . '/assets/css/slider.css', array( 'offlineops-app' ), OFFLINEOPS_VERSION );
+	if ( empty( $slides ) ) {
+		return sprintf(
+			'<div class="oo-slider oo-slider--empty alignwide"><p>%s</p></div>',
+			esc_html__( 'اسلایدی تعریف نشده است. از «تنظیمات فروشگاه» اسلایدها را اضافه کنید.', 'offlineops' )
+		);
+	}
 	$autoplay = ! empty( $attrs['autoplay'] );
 	$multi    = count( $slides ) > 1;
 
@@ -194,6 +209,8 @@ function offlineops_render_slider( array $attrs = array() ): string {
 					// The first slide is above the fold on the home page;
 					// lazy-loading it would delay LCP.
 					'loading'  => 0 === $i ? 'eager' : 'lazy',
+					// Match the theme's wide layout, gutters and mobile slider inset.
+					'sizes'    => '(max-width: 600px) calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem) - 1rem), min(1240px, calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem)))',
 					'decoding' => 'async',
 					'alt'      => $slide['title'],
 				)
@@ -290,6 +307,7 @@ function offlineops_render_category_tiles( array $attrs = array() ): string {
 		return '';
 	}
 
+	offlineops_enqueue_row_assets();
 	$thumb_ids = array();
 	foreach ( $terms as $term ) {
 		$thumb_ids[ $term->term_id ] = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );

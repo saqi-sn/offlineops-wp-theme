@@ -8,22 +8,20 @@
 /* ---------- Scroll reveal ---------- */
 .oo-reveal,
 [data-reveal] {
-	opacity: 0;
-	transform: translateY(14px);
 	transition:
 		opacity   var(--wp--custom--transition--slow) var(--wp--custom--transition--ease),
 		transform var(--wp--custom--transition--slow) var(--wp--custom--transition--ease);
-	will-change: opacity, transform;
 }
-.oo-reveal.is-visible,
-[data-reveal].is-visible {
-	opacity: 1;
-	transform: none;
+.is-reveal-pending:not(:focus-within) {
+	opacity: 0;
+	transform: translateY(14px);
+	transition: none;
 }
-[data-reveal="fade"]  { transform: none; }
-[data-reveal="left"]  { transform: translateX(-18px); }
-[data-reveal="right"] { transform: translateX(18px); }
-[data-reveal="scale"] { transform: scale(.97); }
+[data-reveal="fade"].is-reveal-pending:not(:focus-within)  { transform: none; }
+[data-reveal="left"].is-reveal-pending:not(:focus-within)  { transform: translateX(-18px); }
+[data-reveal="right"].is-reveal-pending:not(:focus-within) { transform: translateX(18px); }
+[data-reveal="scale"].is-reveal-pending:not(:focus-within) { transform: scale(.97); }
+.is-reveal-pending:focus-within { transition: none; }
 
 /* Motion is decoration: strip it when asked, and never hide content. */
 @media (prefers-reduced-motion: reduce) {
@@ -738,186 +736,6 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 .woocommerce-product-gallery img.zoomImg { max-inline-size: none; }
 .woocommerce-product-gallery__image { position: relative; overflow: hidden; }
 
-/* ---------- Hero slider ----------
- * Scroll-snap rather than transforms: native scrolling already handles RTL,
- * touch and keyboard, so there is no direction maths to get wrong.
- */
-.oo-slider { position: relative; }
-.oo-slider__track {
-	display: flex;
-	overflow-x: auto;
-	scroll-snap-type: x mandatory;
-	scrollbar-width: none;
-	-webkit-overflow-scrolling: touch;
-	overscroll-behavior-inline: contain;
-}
-.oo-slider__track::-webkit-scrollbar { display: none; }
-
-/* Image and caption share one grid cell. Stacking them this way avoids
-   absolute positioning and a negative z-index, which put the image behind
-   an ancestor's background and left the slide blank. */
-.oo-slider__slide {
-	position: relative;
-	flex: 0 0 100%;
-	scroll-snap-align: start;
-	display: grid;
-	grid-template-areas: "stack";
-	min-block-size: clamp(320px, 46vw, 560px);
-}
-.oo-slider__img {
-	grid-area: stack;
-	inline-size: 100%;
-	block-size: 100%;
-	object-fit: cover;
-	/* The slide is the only sizing authority; without this the intrinsic
-	   image height stretches short slides. */
-	min-block-size: 0;
-}
-.oo-slider__body {
-	grid-area: stack;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: var(--wp--preset--spacing--60) var(--wp--custom--container--gutter);
-	/* Readable over any photograph without flattening the whole image. */
-	background: linear-gradient(to top, rgba(23,22,20,.45), rgba(23,22,20,.12));
-}
-.oo-slider__inner { max-inline-size: 38rem; text-align: center; color: #fff; }
-.oo-slider__title {
-	font-size: var(--wp--preset--font-size--3xl);
-	line-height: 1.3;
-	margin: 0;
-	text-shadow: 0 1px 18px rgba(0,0,0,.35);
-}
-.oo-slider__text {
-	font-size: var(--wp--preset--font-size--lg);
-	margin-block-start: var(--wp--preset--spacing--30);
-	text-shadow: 0 1px 14px rgba(0,0,0,.35);
-}
-.oo-slider__cta {
-	display: inline-block;
-	margin-block-start: var(--wp--preset--spacing--40);
-	padding: .8rem 1.75rem;
-	background: var(--wp--preset--color--primary);
-	color: var(--oo-on-primary, #fff);
-	border-radius: var(--wp--custom--radius--md);
-	font-size: var(--wp--preset--font-size--sm);
-	font-weight: 550;
-	text-decoration: none;
-	text-shadow: none;
-}
-
-.oo-slider__nav {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	gap: .4rem;
-	padding-block: .25rem;
-}
-
-.oo-slider__dots {
-	display: flex;
-	gap: .4rem;
-	align-items: center;
-	justify-content: center;
-}
-.oo-slider__dot {
-	inline-size: .5rem;
-	block-size: .5rem;
-	padding: 0;
-	border: 0;
-	border-radius: var(--oo-radius-circle, 50%);
-	background: var(--wp--preset--color--muted);
-	cursor: pointer;
-	transition: inline-size var(--wp--custom--transition--base) var(--wp--custom--transition--ease),
-	            background var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
-}
-.oo-slider__dot.is-active {
-	inline-size: 1.75rem;
-	border-radius: var(--wp--custom--radius--pill);
-	background: var(--wp--preset--color--contrast);
-}
-
-.oo-slider--empty {
-	padding: var(--wp--preset--spacing--60);
-	text-align: center;
-	background: var(--wp--preset--color--surface);
-	color: var(--wp--preset--color--muted);
-}
-@media (max-width: 600px) {
-	.oo-slider:not(.oo-slider--empty) { inline-size: calc(100% - 1rem); margin-inline: auto; }
-	/* Size the photo by its own aspect ratio. Long copy can grow the slide
-	   without cropping the artwork or clipping the button. */
-	.oo-slider__slide { min-inline-size: 0; min-block-size: 0; background: var(--wp--preset--color--contrast); }
-	.oo-slider__img { block-size: auto; align-self: center; object-fit: contain; }
-	.oo-slider__body { padding-block: var(--wp--preset--spacing--30); }
-	.oo-slider__title { font-size: var(--wp--preset--font-size--xl); }
-	.oo-slider__text { max-inline-size: 28rem; margin-block-start: var(--wp--preset--spacing--20); font-size: var(--wp--preset--font-size--sm); }
-	.oo-slider__cta { margin-block-start: var(--wp--preset--spacing--30); padding-block: .6rem; padding-inline: 1.2rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-	.oo-slider__track { scroll-behavior: auto; }
-	.oo-slider__dot { transition: none; }
-}
-
-/* ---------- Category slider ---------- */
-.oo-categories { max-inline-size: 100%; }
-.oo-cats {
-	--oo-cat-cols: 3;
-	--oo-cat-gap: var(--wp--preset--spacing--40);
-	display: flex;
-	justify-content: safe center;
-	gap: var(--oo-cat-gap);
-	overflow-x: auto;
-	overscroll-behavior-inline: contain;
-	scroll-snap-type: inline proximity;
-	padding: .25rem .25rem .75rem;
-}
-.oo-cat {
-	flex: 0 0 calc((100% - (var(--oo-cat-cols) - 1) * var(--oo-cat-gap)) / var(--oo-cat-cols));
-	min-inline-size: 8rem;
-	scroll-snap-align: start;
-	display: block;
-	text-decoration: none;
-	color: inherit;
-}
-.oo-cat__media { max-inline-size: 172px; margin-inline: auto; }
-@media (min-width: 1024px) {
-	.oo-cats { --oo-cat-cols: 5; }
-}
-@media (max-width: 600px) {
-	.oo-cat { flex-basis: clamp(8rem, 38%, 10rem); }
-}
-.oo-cats:focus-visible { outline-offset: -.15rem; }
-
-.oo-cat__media {
-	display: block;
-	position: relative;
-	aspect-ratio: 1 / 1;
-	overflow: hidden;
-	border-radius: 50%;
-	background: var(--wp--preset--color--surface-alt);
-	transition: box-shadow var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
-}
-.oo-cat__img {
-	position: absolute;
-	inset: 0;
-	inline-size: 100%;
-	block-size: 100%;
-	object-fit: cover;
-	transition: transform var(--wp--custom--transition--slow) var(--wp--custom--transition--ease);
-}
-@media (hover: hover) {
-	.oo-cat:hover .oo-cat__media { box-shadow: 0 0 0 3px var(--wp--preset--color--primary); }
-	.oo-cat:hover .oo-cat__img { transform: scale(1.06); }
-}
-.oo-cat__body { display: block; margin-block-start: var(--wp--preset--spacing--30); text-align: center; }
-.oo-cat__name { display: block; font-size: var(--wp--preset--font-size--sm); font-weight: 600; line-height: 1.6; }
-.oo-cat__count { display: block; margin-block-start: .1rem; font-size: var(--wp--preset--font-size--xs); color: var(--wp--preset--color--muted); }
-@media (prefers-reduced-motion: reduce) {
-	.oo-cat__img, .oo-cat__media { transition: none; }
-}
-
 /* ---------- Catalog sorting ----------
  * Woo renders a bare <select>; without this it is the only browser-default
  * control left on the page.
@@ -1145,85 +963,11 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
 	color: var(--wp--preset--color--muted);
 }
 
-/* ---------- Product rows as sliders ----------
- * The home page rows scroll sideways instead of wrapping. The track shows
- * 4.3 cards on purpose: the fractional card is the affordance — a row of
- * exactly four looks complete and nobody tries to scroll it.
- *
- * Native overflow scrolling, like the hero and the category tiles. Under RTL
- * the browser already starts the track at the right and runs scrollLeft
- * negative; anything doing its own sign maths gets this wrong, so the arrows
- * in product-row.js scroll by a measured delta rather than an absolute offset.
- *
- * The arrows are a progressive enhancement injected by that script. Without
- * JavaScript the row is still a perfectly good scroller — it just scrolls by
- * swipe, trackpad, scrollbar and keyboard instead.
- */
-.oo-row .wc-block-product-template {
-	--oo-row-n: 4.3;
-	--oo-row-gap: var(--wp--preset--spacing--40);
-
-	display: flex;
-	flex-wrap: nowrap;
-	gap: var(--oo-row-gap);
-	/* Woo's displayLayout emits a grid; this row is a flex track instead. */
-	grid-template-columns: none;
-	overflow-x: auto;
-	overscroll-behavior-inline: contain;
-	scroll-snap-type: x proximity;
-	/* Room for the card's hover lift and shadow, which would otherwise be
-	   clipped by the scroll container. */
-	padding-block: 4px 14px;
-	scrollbar-width: none;
-}
-
-.oo-row .wc-block-product-template::-webkit-scrollbar { display: none; }
-
-.oo-row .wc-block-product-template > li {
-	flex: 0 0 calc(
-		(100% - (var(--oo-row-n) - 1) * var(--oo-row-gap)) / var(--oo-row-n)
-	);
-	scroll-snap-align: start;
-	/* Woo sets a width on the grid child; in a flex track it fights the basis. */
-	inline-size: auto;
-	max-inline-size: none;
-}
-
-@media (max-width: 1100px) { .oo-row .wc-block-product-template { --oo-row-n: 3.3; } }
-@media (max-width: 782px)  { .oo-row .wc-block-product-template { --oo-row-n: 2.3; } }
-@media (max-width: 560px)  { .oo-row .wc-block-product-template { --oo-row-n: 1.4; } }
-
 .oo-category-more { text-align: center; }
 .oo-category-more:has(.oo-category-more__link) { margin-block-start: var(--wp--preset--spacing--60); }
 .oo-category-more__link[aria-disabled="true"] { cursor: wait; opacity: .7; }
 
-/* Compact rows keep the arrows together above the track. */
-.oo-row__nav {
-	display: flex;
-	gap: .4rem;
-	justify-content: flex-end;
-	margin-block-end: var(--wp--preset--spacing--30);
-}
-
-.oo-row__nav[hidden] { display: none; }
-.oo-row__nav:not([hidden]) + .wc-block-product-template { margin-block-start: 0; }
-
-@media (min-width: 1024px) {
-	.oo-row, .oo-categories { position: relative; }
-	.oo-row__nav {
-		position: absolute;
-		z-index: 1;
-		inset-block-start: 50%;
-		inset-inline: -2.25rem;
-		transform: translateY(-50%);
-		justify-content: space-between;
-		margin: 0;
-		pointer-events: none;
-	}
-	.alignfull > .oo-row__nav { inset-inline: .25rem; }
-	.oo-row__nav .oo-row__arrow { pointer-events: auto; }
-}
-
+/* ---------- Shared slider arrows ---------- */
 .oo-row__arrow {
 	display: inline-flex;
 	align-items: center;
