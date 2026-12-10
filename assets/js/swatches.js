@@ -24,9 +24,9 @@
 		} );
 		var current = $select.val();
 
-		$group.find( '.hb-swatch' ).each( function () {
+		$group.find( '.oo-swatch' ).each( function () {
 			var $btn  = $( this ),
-				value = $btn.data( 'value' ),
+				value = $btn.attr( 'data-value' ),
 				ok    = available.indexOf( value ) !== -1,
 				sel   = ok && value === current;
 
@@ -43,16 +43,17 @@
 			return;
 		}
 
-		// Hide the selects only once the script is running, so the page still
-		// works as plain dropdowns if this file fails to load.
-		$form.addClass( 'hb-has-swatches' );
+		// A form can mix swatch groups and native dropdowns.
+		$form.find( '.oo-swatches' ).each( function () {
+			$( this ).next( 'select' ).prop( 'hidden', true );
+		} );
 
-		$form.on( 'click', '.hb-swatch', function ( e ) {
+		$form.on( 'click', '.oo-swatch', function ( e ) {
 			e.preventDefault();
 			var $btn    = $( this ),
-				$group  = $btn.closest( '.hb-swatches' ),
+				$group  = $btn.closest( '.oo-swatches' ),
 				$select = $group.next( 'select' ),
-				value   = $btn.data( 'value' );
+				value   = $btn.attr( 'data-value' );
 
 			if ( ! $select.length ) {
 				return;
@@ -65,13 +66,13 @@
 		$form.on(
 			'woocommerce_update_variation_values reset_data check_variations',
 			function () {
-				$form.find( '.hb-swatches' ).each( function () {
+				$form.find( '.oo-swatches' ).each( function () {
 					syncGroup( $( this ) );
 				} );
 			}
 		);
 
-		$form.find( '.hb-swatches' ).each( function () {
+		$form.find( '.oo-swatches' ).each( function () {
 			syncGroup( $( this ) );
 		} );
 	} );

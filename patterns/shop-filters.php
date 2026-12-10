@@ -1,7 +1,7 @@
 <?php
 /**
  * Title: فیلترهای فروشگاه
- * Slug: hirbod/shop-filters
+ * Slug: offlineops/shop-filters
  * Inserter: no
  *
  * Woo's filter blocks are not self-closing: each needs a wrapper div, an
@@ -13,18 +13,26 @@
  * attributeId is numeric and differs per install, so it is resolved here
  * rather than hardcoded into template markup.
  */
-$hb_attrs = array();
-foreach ( array( 'color', 'size' ) as $hb_slug ) {
-	$hb_id = wc_attribute_taxonomy_id_by_name( $hb_slug );
-	if ( ! $hb_id ) {
+// Patterns are evaluated whenever a template is resolved — including by
+// inc/pattern-context.php, which walks every template it is handed. Without
+// this guard a site with WooCommerce switched off fatals before it can render
+// anything at all.
+if ( ! function_exists( 'wc_attribute_taxonomy_id_by_name' ) ) {
+	return;
+}
+
+$oo_attrs = array();
+foreach ( array( 'color', 'size' ) as $oo_slug ) {
+	$oo_id = wc_attribute_taxonomy_id_by_name( $oo_slug );
+	if ( ! $oo_id ) {
 		continue;
 	}
-	$hb_tax                = wc_attribute_taxonomy_name( $hb_slug );
-	$hb_obj                = wc_get_attribute( $hb_id );
-	$hb_attrs[ $hb_slug ]  = array(
-		'id'    => (int) $hb_id,
-		'label' => $hb_obj ? $hb_obj->name : $hb_slug,
-		'chips' => 'color' === $hb_slug,
+	$oo_tax                = wc_attribute_taxonomy_name( $oo_slug );
+	$oo_obj                = wc_get_attribute( $oo_id );
+	$oo_attrs[ $oo_slug ]  = array(
+		'id'    => (int) $oo_id,
+		'label' => $oo_obj ? $oo_obj->name : $oo_slug,
+		'chips' => 'color' === $oo_slug,
 	);
 }
 ?>
@@ -43,17 +51,17 @@ foreach ( array( 'color', 'size' ) as $hb_slug ) {
 </div>
 <!-- /wp:woocommerce/product-filter-price -->
 
-<?php foreach ( $hb_attrs as $hb_a ) : ?>
-<!-- wp:woocommerce/product-filter-attribute {"attributeId":<?php echo (int) $hb_a['id']; ?>,"showCounts":true,"hideEmpty":true} -->
+<?php foreach ( $oo_attrs as $oo_a ) : ?>
+<!-- wp:woocommerce/product-filter-attribute {"attributeId":<?php echo (int) $oo_a['id']; ?>,"showCounts":true,"hideEmpty":true} -->
 <div class="wp-block-woocommerce-product-filter-attribute">
 	<!-- wp:group {"metadata":{"name":"Header"},"style":{"spacing":{"blockGap":"0"}},"layout":{"type":"flex","flexWrap":"nowrap"}} -->
 	<div class="wp-block-group">
 		<!-- wp:heading {"level":3,"fontSize":"sm"} -->
-		<h3 class="wp-block-heading has-sm-font-size"><?php echo esc_html( $hb_a['label'] ); ?></h3>
+		<h3 class="wp-block-heading has-sm-font-size"><?php echo esc_html( $oo_a['label'] ); ?></h3>
 		<!-- /wp:heading -->
 	</div>
 	<!-- /wp:group -->
-	<?php if ( $hb_a['chips'] ) : ?>
+	<?php if ( $oo_a['chips'] ) : ?>
 	<!-- wp:woocommerce/product-filter-chips {"lock":{"remove":true}} -->
 	<div class="wp-block-woocommerce-product-filter-chips wc-block-product-filter-chips"></div>
 	<!-- /wp:woocommerce/product-filter-chips -->

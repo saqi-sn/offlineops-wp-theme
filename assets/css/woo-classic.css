@@ -95,7 +95,7 @@
 	font-size: var(--wp--preset--font-size--sm);
 	font-weight: 550;
 	line-height: 1.4;
-	color: var(--hb-on-primary, #fff);
+	color: var(--oo-on-primary, #fff);
 	background: var(--wp--preset--color--primary);
 	border: 0;
 	border-radius: var(--wp--custom--radius--md);
@@ -106,7 +106,7 @@
 .woocommerce button.button:hover,
 .woocommerce input.button:hover {
 	background: var(--wp--preset--color--primary-dark);
-	color: var(--hb-on-primary, #fff);
+	color: var(--oo-on-primary, #fff);
 }
 .woocommerce #place_order,
 .woocommerce button.button.alt {
@@ -208,7 +208,7 @@
 .woocommerce-MyAccount-navigation a:hover { background: var(--wp--preset--color--surface-alt); }
 .woocommerce-MyAccount-navigation .is-active a {
 	font-weight: 600;
-	color: var(--hb-on-primary, #fff);
+	color: var(--oo-on-primary, #fff);
 	background: var(--wp--preset--color--primary);
 }
 
@@ -412,6 +412,21 @@ h3#order_review_heading {
 	font-size: var(--wp--preset--font-size--xl);
 }
 
+.woocommerce-checkout #ship-to-different-address label {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	min-block-size: 44px;
+	cursor: pointer;
+}
+.woocommerce-checkout #ship-to-different-address-checkbox {
+	inline-size: 14px;
+	block-size: 14px;
+	flex: none;
+	margin: 0;
+	padding: 0;
+}
+
 /* Pill fields, per the reference. */
 .woocommerce-checkout .form-row input.input-text,
 .woocommerce-checkout .form-row select,
@@ -469,7 +484,7 @@ h3#order_review_heading {
 }
 
 @media (max-width: 900px) {
-	.woocommerce-checkout form.checkout { grid-template-columns: 1fr; }
+	.woocommerce-checkout form.checkout { grid-template-columns: minmax(0, 1fr); }
 	.woocommerce-checkout #order_review { position: static; }
 }
 @media (max-width: 600px) {
@@ -480,14 +495,44 @@ h3#order_review_heading {
 }
 
 /* Cart page gets the same card treatment for consistency. */
+#oo-cart-main { padding-block: var(--wp--preset--spacing--50); }
+#oo-cart-main h1 { margin-block-start: 0; }
 .woocommerce-cart .woocommerce > form,
 .woocommerce-cart .cart-collaterals .cart_totals {
+	box-sizing: border-box;
 	padding: var(--wp--preset--spacing--50);
 	background: var(--wp--preset--color--base);
 	border-radius: var(--wp--custom--radius--lg);
 	box-shadow: var(--wp--preset--shadow--sm);
 }
 .woocommerce-cart table.shop_table { border: 0; }
+
+@media (min-width: 1100px) {
+	#oo-cart-main > .woocommerce:has(> .woocommerce-cart-form) {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		align-items: start;
+		gap: var(--wp--preset--spacing--50);
+	}
+	#oo-cart-main > .woocommerce > :not(.woocommerce-cart-form, .cart-collaterals) {
+		grid-column: 1 / -1;
+	}
+	#oo-cart-main > .woocommerce > .woocommerce-notices-wrapper:empty,
+	#oo-cart-main .cart-collaterals::before,
+	#oo-cart-main .cart-collaterals::after {
+		display: none;
+	}
+	#oo-cart-main .cart-collaterals {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wp--preset--spacing--50);
+	}
+	#oo-cart-main .cart-collaterals .cart_totals,
+	#oo-cart-main .cart-collaterals .cross-sells {
+		inline-size: 100%;
+		margin-block-start: 0;
+	}
+}
 
 /* Auth form submits span the field width.
  * Woo puts the submit in a .form-row alongside a hidden nonce and the
@@ -512,7 +557,22 @@ h3#order_review_heading {
  * layout is identical with and without an error. */
 .woocommerce-checkout form.checkout > * { grid-column: 1 / -1; }
 .woocommerce-checkout form.checkout > #customer_details { grid-column: 1; }
-.woocommerce-checkout form.checkout > #order_review { grid-column: 2; }
+@media (min-width: 901px) {
+	.woocommerce-checkout form.checkout > #order_review { grid-column: 2; }
+}
+
+/* Woo injects <wc-order-attribution-inputs> between the two cards: a custom
+   element of zero height that holds the attribution hidden fields. It matches
+   the `form.checkout > *` catch-all above, so it spanned 1 / -1, claimed a
+   grid row of its own, and pushed the order summary from row 1 column 2 down
+   to row 3 — the summary appeared under the billing card instead of beside
+   it, at every width.
+   Taking it out of layout is safe: display:none does not stop a hidden input
+   being submitted, only `disabled` does, so attribution still works if it is
+   ever switched back on. */
+.woocommerce-checkout form.checkout > wc-order-attribution-inputs {
+	display: none;
+}
 
 /* Woo floats the paired rows and gives them width:47%. Inside a grid track
  * that resolves against the track, so a 239px column produced a 113px
@@ -528,8 +588,8 @@ h3#order_review_heading {
 /* Country stays in the DOM so Woo's address JS and Persian WooCommerce's
  * province/city cascade still have a country to read; it is only hidden.
  * Not display:none — some scripts skip fields with no layout box. */
-.woocommerce-checkout .hb-hidden-field,
-.woocommerce-account .hb-hidden-field,
+.woocommerce-checkout .oo-hidden-field,
+.woocommerce-account .oo-hidden-field,
 .woocommerce-checkout #billing_country_field,
 .woocommerce-checkout #shipping_country_field,
 .woocommerce-account #billing_country_field,

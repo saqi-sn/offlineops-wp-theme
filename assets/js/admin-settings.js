@@ -3,16 +3,16 @@
 	'use strict';
 
 	$( function () {
-		$( '.hirbod-color' ).wpColorPicker();
+		$( '.offlineops-color' ).wpColorPicker();
 
-		$( '.hirbod-media' ).each( function () {
+		$( '.offlineops-media' ).each( function () {
 			var $wrap    = $( this ),
 				$input   = $wrap.find( 'input[type=hidden]' ),
-				$preview = $wrap.find( '.hirbod-media-preview' ),
-				$clear   = $wrap.find( '.hirbod-media-clear' ),
+				$preview = $wrap.find( '.offlineops-media-preview' ),
+				$clear   = $wrap.find( '.offlineops-media-clear' ),
 				frame;
 
-			$wrap.on( 'click', '.hirbod-media-pick', function ( e ) {
+			$wrap.on( 'click', '.offlineops-media-pick', function ( e ) {
 				e.preventDefault();
 
 				if ( frame ) {

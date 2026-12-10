@@ -335,6 +335,13 @@
 	],
 	"customTemplates": [
 		{
+			"name": "page-storefront",
+			"title": "Storefront Home",
+			"postTypes": [
+				"page"
+			]
+		},
+		{
 			"name": "page-full-width",
 			"title": "Page — full width",
 			"postTypes": [

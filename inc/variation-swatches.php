@@ -14,15 +14,15 @@
  *   Products > Attributes > (edit) > Display type
  * Colours are set per-term: Products > Attributes > Configure terms.
  *
- * @package Hirbod
+ * @package OfflineOps
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const HIRBOD_SWATCH_META = 'hirbod_swatch_color';
-const HIRBOD_SWATCH_TYPE = 'hirbod_swatch_type';
+const OFFLINEOPS_SWATCH_META = 'offlineops_swatch_color';
+const OFFLINEOPS_SWATCH_TYPE = 'offlineops_swatch_type';
 
 /* -------------------------------------------------------------------------
  * Admin: swatch type per attribute
@@ -35,13 +35,13 @@ const HIRBOD_SWATCH_TYPE = 'hirbod_swatch_type';
  * inline script. Saving is handled on the woocommerce_attribute_* actions,
  * which do exist.
  */
-function hirbod_attribute_type_field(): void {
+function offlineops_attribute_type_field(): void {
 	$screen = get_current_screen();
 	if ( ! $screen || 'product_page_product_attributes' !== $screen->id ) {
 		return;
 	}
 	$edit_id = isset( $_GET['edit'] ) ? absint( $_GET['edit'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$current = $edit_id ? get_option( HIRBOD_SWATCH_TYPE . '_' . $edit_id, 'select' ) : 'select';
+	$current = $edit_id ? get_option( OFFLINEOPS_SWATCH_TYPE . '_' . $edit_id, 'select' ) : 'select';
 	?>
 	<script>
 	( function () {
@@ -52,9 +52,9 @@ function hirbod_attribute_type_field(): void {
 		if ( ! row ) { return; }
 
 		var opts = <?php echo wp_json_encode( array(
-			'select' => __( 'Dropdown (default)', 'hirbod' ),
-			'color'  => __( 'Colour swatches', 'hirbod' ),
-			'label'  => __( 'Label swatches', 'hirbod' ),
+			'select' => __( 'Dropdown (default)', 'offlineops' ),
+			'color'  => __( 'Colour swatches', 'offlineops' ),
+			'label'  => __( 'Label swatches', 'offlineops' ),
 		) ); ?>;
 		var current = <?php echo wp_json_encode( $current ); ?>;
 
@@ -62,20 +62,20 @@ function hirbod_attribute_type_field(): void {
 			isTable = row.tagName === 'TR',
 			html = '';
 
-		var select = '<select name="hirbod_swatch_type" id="hirbod_swatch_type">';
+		var select = '<select name="offlineops_swatch_type" id="offlineops_swatch_type">';
 		Object.keys( opts ).forEach( function ( k ) {
 			select += '<option value="' + k + '"' + ( k === current ? ' selected' : '' ) + '>' + opts[ k ] + '</option>';
 		} );
 		select += '</select>';
 
-		var label = <?php echo wp_json_encode( __( 'Display type', 'hirbod' ) ); ?>,
-			help  = <?php echo wp_json_encode( __( 'How this attribute appears on the product page.', 'hirbod' ) ); ?>;
+		var label = <?php echo wp_json_encode( __( 'Display type', 'offlineops' ) ); ?>,
+			help  = <?php echo wp_json_encode( __( 'How this attribute appears on the product page.', 'offlineops' ) ); ?>;
 
 		if ( isTable ) {
-			html = '<th scope="row"><label for="hirbod_swatch_type">' + label + '</label></th>' +
+			html = '<th scope="row"><label for="offlineops_swatch_type">' + label + '</label></th>' +
 			       '<td>' + select + '<p class="description">' + help + '</p></td>';
 		} else {
-			html = '<label for="hirbod_swatch_type">' + label + '</label>' + select +
+			html = '<label for="offlineops_swatch_type">' + label + '</label>' + select +
 			       '<p class="description">' + help + '</p>';
 		}
 		clone.innerHTML = html;
@@ -84,29 +84,29 @@ function hirbod_attribute_type_field(): void {
 	</script>
 	<?php
 }
-add_action( 'admin_footer', 'hirbod_attribute_type_field' );
+add_action( 'admin_footer', 'offlineops_attribute_type_field' );
 
-function hirbod_save_attribute_type( int $id ): void {
+function offlineops_save_attribute_type( int $id ): void {
 	if ( ! current_user_can( 'manage_product_terms' ) ) {
 		return;
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Woo verifies before firing this action.
-	$type = isset( $_POST['hirbod_swatch_type'] ) ? sanitize_key( wp_unslash( $_POST['hirbod_swatch_type'] ) ) : 'select';
+	$type = isset( $_POST['offlineops_swatch_type'] ) ? sanitize_key( wp_unslash( $_POST['offlineops_swatch_type'] ) ) : 'select';
 	if ( ! in_array( $type, array( 'select', 'color', 'label' ), true ) ) {
 		$type = 'select';
 	}
-	update_option( HIRBOD_SWATCH_TYPE . '_' . $id, $type );
+	update_option( OFFLINEOPS_SWATCH_TYPE . '_' . $id, $type );
 }
-add_action( 'woocommerce_attribute_added', 'hirbod_save_attribute_type' );
-add_action( 'woocommerce_attribute_updated', 'hirbod_save_attribute_type' );
+add_action( 'woocommerce_attribute_added', 'offlineops_save_attribute_type' );
+add_action( 'woocommerce_attribute_updated', 'offlineops_save_attribute_type' );
 
 /** Look up the configured swatch type for a taxonomy like "pa_color". */
-function hirbod_swatch_type( string $taxonomy ): string {
+function offlineops_swatch_type( string $taxonomy ): string {
 	$id = wc_attribute_taxonomy_id_by_name( $taxonomy );
 	if ( ! $id ) {
 		return 'select';
 	}
-	return (string) get_option( HIRBOD_SWATCH_TYPE . '_' . $id, 'select' );
+	return (string) get_option( OFFLINEOPS_SWATCH_TYPE . '_' . $id, 'select' );
 }
 
 /* -------------------------------------------------------------------------
@@ -116,73 +116,73 @@ function hirbod_swatch_type( string $taxonomy ): string {
 /**
  * Attach a colour field to every attribute taxonomy configured as colour type.
  */
-function hirbod_term_color_fields(): void {
+function offlineops_term_color_fields(): void {
 	foreach ( wc_get_attribute_taxonomies() as $tax ) {
 		$taxonomy = wc_attribute_taxonomy_name( $tax->attribute_name );
-		if ( 'color' !== hirbod_swatch_type( $taxonomy ) ) {
+		if ( 'color' !== offlineops_swatch_type( $taxonomy ) ) {
 			continue;
 		}
-		add_action( "{$taxonomy}_add_form_fields", 'hirbod_term_color_add' );
-		add_action( "{$taxonomy}_edit_form_fields", 'hirbod_term_color_edit' );
-		add_action( "created_{$taxonomy}", 'hirbod_term_color_save' );
-		add_action( "edited_{$taxonomy}", 'hirbod_term_color_save' );
+		add_action( "{$taxonomy}_add_form_fields", 'offlineops_term_color_add' );
+		add_action( "{$taxonomy}_edit_form_fields", 'offlineops_term_color_edit' );
+		add_action( "created_{$taxonomy}", 'offlineops_term_color_save' );
+		add_action( "edited_{$taxonomy}", 'offlineops_term_color_save' );
 	}
 }
-add_action( 'admin_init', 'hirbod_term_color_fields' );
+add_action( 'admin_init', 'offlineops_term_color_fields' );
 
-function hirbod_term_color_add(): void {
+function offlineops_term_color_add(): void {
 	?>
 	<div class="form-field">
-		<label for="<?php echo esc_attr( HIRBOD_SWATCH_META ); ?>"><?php esc_html_e( 'Swatch colour', 'hirbod' ); ?></label>
-		<input type="text" name="<?php echo esc_attr( HIRBOD_SWATCH_META ); ?>" id="<?php echo esc_attr( HIRBOD_SWATCH_META ); ?>" value="" class="hirbod-term-color">
-		<p><?php esc_html_e( 'The colour shown on the product page for this option.', 'hirbod' ); ?></p>
+		<label for="<?php echo esc_attr( OFFLINEOPS_SWATCH_META ); ?>"><?php esc_html_e( 'Swatch colour', 'offlineops' ); ?></label>
+		<input type="text" name="<?php echo esc_attr( OFFLINEOPS_SWATCH_META ); ?>" id="<?php echo esc_attr( OFFLINEOPS_SWATCH_META ); ?>" value="" class="offlineops-term-color">
+		<p><?php esc_html_e( 'The colour shown on the product page for this option.', 'offlineops' ); ?></p>
 	</div>
 	<?php
 }
 
-function hirbod_term_color_edit( WP_Term $term ): void {
-	$value = get_term_meta( $term->term_id, HIRBOD_SWATCH_META, true );
+function offlineops_term_color_edit( WP_Term $term ): void {
+	$value = get_term_meta( $term->term_id, OFFLINEOPS_SWATCH_META, true );
 	?>
 	<tr class="form-field">
-		<th scope="row"><label for="<?php echo esc_attr( HIRBOD_SWATCH_META ); ?>"><?php esc_html_e( 'Swatch colour', 'hirbod' ); ?></label></th>
+		<th scope="row"><label for="<?php echo esc_attr( OFFLINEOPS_SWATCH_META ); ?>"><?php esc_html_e( 'Swatch colour', 'offlineops' ); ?></label></th>
 		<td>
-			<input type="text" name="<?php echo esc_attr( HIRBOD_SWATCH_META ); ?>" id="<?php echo esc_attr( HIRBOD_SWATCH_META ); ?>" value="<?php echo esc_attr( $value ); ?>" class="hirbod-term-color">
-			<p class="description"><?php esc_html_e( 'The colour shown on the product page for this option.', 'hirbod' ); ?></p>
+			<input type="text" name="<?php echo esc_attr( OFFLINEOPS_SWATCH_META ); ?>" id="<?php echo esc_attr( OFFLINEOPS_SWATCH_META ); ?>" value="<?php echo esc_attr( $value ); ?>" class="offlineops-term-color">
+			<p class="description"><?php esc_html_e( 'The colour shown on the product page for this option.', 'offlineops' ); ?></p>
 		</td>
 	</tr>
 	<?php
 }
 
-function hirbod_term_color_save( int $term_id ): void {
+function offlineops_term_color_save( int $term_id ): void {
 	if ( ! current_user_can( 'manage_product_terms' ) ) {
 		return;
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- core verifies before firing this action.
-	if ( ! isset( $_POST[ HIRBOD_SWATCH_META ] ) ) {
+	if ( ! isset( $_POST[ OFFLINEOPS_SWATCH_META ] ) ) {
 		return;
 	}
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing
-	$color = sanitize_hex_color( wp_unslash( $_POST[ HIRBOD_SWATCH_META ] ) );
+	$color = sanitize_hex_color( wp_unslash( $_POST[ OFFLINEOPS_SWATCH_META ] ) );
 	if ( $color ) {
-		update_term_meta( $term_id, HIRBOD_SWATCH_META, $color );
+		update_term_meta( $term_id, OFFLINEOPS_SWATCH_META, $color );
 	} else {
-		delete_term_meta( $term_id, HIRBOD_SWATCH_META );
+		delete_term_meta( $term_id, OFFLINEOPS_SWATCH_META );
 	}
 }
 
 /** Colour picker on the attribute term screens. */
-function hirbod_term_admin_assets( string $hook ): void {
+function offlineops_term_admin_assets( string $hook ): void {
 	if ( 'edit-tags.php' !== $hook && 'term.php' !== $hook ) {
 		return;
 	}
 	wp_enqueue_style( 'wp-color-picker' );
 	wp_add_inline_script(
 		'wp-color-picker',
-		'jQuery(function($){ $(".hirbod-term-color").wpColorPicker(); });'
+		'jQuery(function($){ $(".offlineops-term-color").wpColorPicker(); });'
 	);
 	wp_enqueue_script( 'wp-color-picker' );
 }
-add_action( 'admin_enqueue_scripts', 'hirbod_term_admin_assets' );
+add_action( 'admin_enqueue_scripts', 'offlineops_term_admin_assets' );
 
 /* -------------------------------------------------------------------------
  * Front end
@@ -194,9 +194,9 @@ add_action( 'admin_enqueue_scripts', 'hirbod_term_admin_assets' );
  * The select is kept and only visually hidden, so Woo's own variation script
  * continues to drive price, stock, gallery and validation from it.
  */
-function hirbod_render_swatches( string $html, array $args ): string {
+function offlineops_render_swatches( string $html, array $args ): string {
 	$taxonomy = $args['attribute'] ?? '';
-	$type     = $taxonomy ? hirbod_swatch_type( $taxonomy ) : 'select';
+	$type     = $taxonomy ? offlineops_swatch_type( $taxonomy ) : 'select';
 
 	if ( 'select' === $type || empty( $args['options'] ) || ! taxonomy_exists( $taxonomy ) ) {
 		return $html;
@@ -210,20 +210,22 @@ function hirbod_render_swatches( string $html, array $args ): string {
 	}
 
 	$buttons = '';
+	$has_color = false;
 	foreach ( $terms as $term ) {
 		if ( ! in_array( $term->slug, $args['options'], true ) ) {
 			continue;
 		}
 		$is_sel = ( $selected === $term->slug );
-		$color  = get_term_meta( $term->term_id, HIRBOD_SWATCH_META, true );
+		$color  = 'color' === $type ? sanitize_hex_color( get_term_meta( $term->term_id, OFFLINEOPS_SWATCH_META, true ) ) : '';
+		$has_color = $has_color || $color;
 
-		$inner = 'color' === $type && $color
-			? sprintf( '<span class="hb-swatch__chip" style="background:%s"></span>', esc_attr( $color ) )
+		$inner = $color
+			? sprintf( '<span class="oo-swatch__chip" style="background:%s"></span>', esc_attr( $color ) )
 			: esc_html( $term->name );
 
 		$buttons .= sprintf(
-			'<button type="button" class="hb-swatch hb-swatch--%1$s%2$s" data-value="%3$s" title="%4$s" aria-pressed="%5$s">%6$s<span class="screen-reader-text">%4$s</span></button>',
-			esc_attr( $type ),
+			'<button type="button" class="oo-swatch oo-swatch--%1$s%2$s" data-value="%3$s" title="%4$s" aria-pressed="%5$s">%6$s<span class="screen-reader-text">%4$s</span></button>',
+			$color ? 'color' : 'label',
 			$is_sel ? ' is-selected' : '',
 			esc_attr( $term->slug ),
 			esc_attr( $term->name ),
@@ -232,21 +234,21 @@ function hirbod_render_swatches( string $html, array $args ): string {
 		);
 	}
 
-	if ( '' === $buttons ) {
+	if ( '' === $buttons || ( 'color' === $type && ! $has_color ) ) {
 		return $html;
 	}
 
 	return sprintf(
-		'<div class="hb-swatches" data-attribute="%s" role="group">%s</div>%s',
+		'<div class="oo-swatches" data-attribute="%s" role="group">%s</div>%s',
 		esc_attr( $taxonomy ),
 		$buttons, // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts above.
 		$html
 	);
 }
-add_filter( 'woocommerce_dropdown_variation_attribute_options_html', 'hirbod_render_swatches', 10, 2 );
+add_filter( 'woocommerce_dropdown_variation_attribute_options_html', 'offlineops_render_swatches', 10, 2 );
 
 /** Swatch behaviour, only on variable product pages. */
-function hirbod_swatch_assets(): void {
+function offlineops_swatch_assets(): void {
 	if ( ! is_product() ) {
 		return;
 	}
@@ -255,11 +257,11 @@ function hirbod_swatch_assets(): void {
 		return;
 	}
 	wp_enqueue_script(
-		'hirbod-swatches',
-		HIRBOD_URI . '/assets/js/swatches.js',
+		'offlineops-swatches',
+		OFFLINEOPS_URI . '/assets/js/swatches.js',
 		array( 'wc-add-to-cart-variation' ),
-		HIRBOD_VERSION,
+		OFFLINEOPS_VERSION,
 		true
 	);
 }
-add_action( 'wp_enqueue_scripts', 'hirbod_swatch_assets', 20 );
+add_action( 'wp_enqueue_scripts', 'offlineops_swatch_assets', 20 );

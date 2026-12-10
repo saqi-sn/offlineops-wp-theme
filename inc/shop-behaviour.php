@@ -2,7 +2,7 @@
 /**
  * Storefront behaviour: price display, checkout fields, cart drawer.
  *
- * @package Hirbod
+ * @package OfflineOps
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Both filters are needed: Woo uses a different one once any variation is
  * on sale.
  */
-function hirbod_variable_from_price( string $price, WC_Product $product ): string {
+function offlineops_variable_from_price( string $price, WC_Product $product ): string {
 	if ( ! $product instanceof WC_Product_Variable ) {
 		return $price;
 	}
@@ -34,12 +34,12 @@ function hirbod_variable_from_price( string $price, WC_Product $product ): strin
 	}
 	return sprintf(
 		/* translators: %s: lowest variation price. */
-		esc_html__( 'از %s', 'hirbod' ),
+		esc_html__( 'از %s', 'offlineops' ),
 		wc_price( $min )
 	);
 }
-add_filter( 'woocommerce_variable_price_html', 'hirbod_variable_from_price', 10, 2 );
-add_filter( 'woocommerce_variable_sale_price_html', 'hirbod_variable_from_price', 10, 2 );
+add_filter( 'woocommerce_variable_price_html', 'offlineops_variable_from_price', 10, 2 );
+add_filter( 'woocommerce_variable_sale_price_html', 'offlineops_variable_from_price', 10, 2 );
 
 /* -------------------------------------------------------------------------
  * Checkout
@@ -55,21 +55,22 @@ add_filter( 'woocommerce_variable_sale_price_html', 'hirbod_variable_from_price'
  * dependent selects stop behaving. It is locked to IR below, so a hidden
  * field cannot be used to pick another country.
  *
- * Address line 2 is still removed outright: nothing depends on it, and an
- * optional field costs the shopper a decision on every order.
+ * Remove the optional company and second address lines from checkout only.
  *
  * Province is ordered before city, which is how an Iranian address is
  * given and the order the cascade fills them in.
  */
-function hirbod_remove_country_field( array $fields ): array {
+function offlineops_remove_country_field( array $fields ): array {
 	unset(
 		$fields['billing']['billing_address_2'],
-		$fields['shipping']['shipping_address_2']
+		$fields['shipping']['shipping_address_2'],
+		$fields['billing']['billing_company'],
+		$fields['shipping']['shipping_company']
 	);
 
 	foreach ( array( 'billing', 'shipping' ) as $group ) {
 		if ( isset( $fields[ $group ][ $group . '_country' ] ) ) {
-			$fields[ $group ][ $group . '_country' ]['class'][] = 'hb-hidden-field';
+			$fields[ $group ][ $group . '_country' ]['class'][] = 'oo-hidden-field';
 		}
 
 		// Province before city — the order an Iranian address is given, and
@@ -91,35 +92,63 @@ function hirbod_remove_country_field( array $fields ): array {
 }
 // Priority 9999: Persian WooCommerce rewrites classes and priorities on
 // this same filter, and at 99 our changes were being overwritten.
-add_filter( 'woocommerce_checkout_fields', 'hirbod_remove_country_field', 9999 );
+add_filter( 'woocommerce_checkout_fields', 'offlineops_remove_country_field', 9999 );
 
 /** Same for the address forms in My Account. */
-function hirbod_remove_country_address_field( array $fields ): array {
+function offlineops_remove_country_address_field( array $fields ): array {
 	unset( $fields['address_2'] );
 	return $fields;
 }
-add_filter( 'woocommerce_default_address_fields', 'hirbod_remove_country_address_field', 99 );
+add_filter( 'woocommerce_default_address_fields', 'offlineops_remove_country_address_field', 99 );
 
 /**
  * Force IR server-side, since the field no longer arrives in the POST.
  * Without this, tax and shipping zones have no country to match on.
  */
-function hirbod_force_country( $value, $key = '' ) {
+function offlineops_force_country( $value, $key = '' ) {
 	return 'IR';
 }
-add_filter( 'woocommerce_customer_default_country', 'hirbod_force_country' );
-add_filter( 'default_checkout_billing_country', 'hirbod_force_country' );
-add_filter( 'default_checkout_shipping_country', 'hirbod_force_country' );
+add_filter( 'woocommerce_customer_default_country', 'offlineops_force_country' );
+add_filter( 'default_checkout_billing_country', 'offlineops_force_country' );
+add_filter( 'default_checkout_shipping_country', 'offlineops_force_country' );
 
 /**
  * Keep the country out of formatted addresses, which would otherwise print
  * "ایران" on every order and email.
  */
-function hirbod_address_format( array $formats ): array {
+function offlineops_address_format( array $formats ): array {
 	$formats['IR'] = "{name}\n{company}\n{address_1}\n{state}\n{city}\n{postcode}";
 	return $formats;
 }
-add_filter( 'woocommerce_localisation_address_formats', 'hirbod_address_format' );
+add_filter( 'woocommerce_localisation_address_formats', 'offlineops_address_format' );
+
+/**
+ * Does this request render anything WooCommerce?
+ *
+ * Shared by the rules below so they cannot drift apart. Deliberately
+ * generous: the front page carries product grids, the cart page carries
+ * cross-sells, and search can return products.
+ */
+function offlineops_is_shop_context(): bool {
+	if ( ! function_exists( 'is_woocommerce' ) ) {
+		return false;
+	}
+	$shop = is_woocommerce()        // shop, product, product taxonomy
+		|| is_cart()
+		|| is_checkout()
+		|| is_account_page()
+		|| is_wc_endpoint_url()
+		|| is_front_page()          // product grids
+		|| is_search();
+
+	/**
+	 * Force the shop assets onto a page this cannot detect — a custom page
+	 * built with a product block, for instance.
+	 *
+	 * @param bool $shop Whether this request renders WooCommerce output.
+	 */
+	return (bool) apply_filters( 'offlineops_is_shop_context', $shop );
+}
 
 /* -------------------------------------------------------------------------
  * Cart drawer
@@ -133,26 +162,34 @@ add_filter( 'woocommerce_localisation_address_formats', 'hirbod_address_format' 
  * to Woo's own wc-ajax endpoint instead, so variations, quantity and
  * validation all behave exactly as they would on submit.
  */
-function hirbod_cart_drawer_assets(): void {
+function offlineops_cart_drawer_assets(): void {
 	if ( is_admin() ) {
 		return;
 	}
+	// Only where an add-to-cart button can actually appear. This script, and
+	// the jQuery it depends on, were loading on every page including ones
+	// with no products on them at all. Where it is absent, adding to the cart
+	// still works through Woo's own handler; the drawer just does not slide
+	// open. Use the offlineops_is_shop_context filter for a page this misses.
+	if ( ! offlineops_is_shop_context() ) {
+		return;
+	}
 	wp_enqueue_script(
-		'hirbod-cart-drawer',
-		HIRBOD_URI . '/assets/js/cart-drawer.js',
+		'offlineops-cart-drawer',
+		OFFLINEOPS_URI . '/assets/js/cart-drawer.js',
 		array( 'jquery' ),
-		HIRBOD_VERSION,
+		OFFLINEOPS_VERSION,
 		true
 	);
-	wp_localize_script( 'hirbod-cart-drawer', 'hirbodCart', array(
+	wp_localize_script( 'offlineops-cart-drawer', 'offlineopsCart', array(
 		'ajaxUrl' => WC_AJAX::get_endpoint( 'add_to_cart' ),
 		'i18n'    => array(
-			'adding' => __( 'در حال افزودن…', 'hirbod' ),
-			'failed' => __( 'افزودن به سبد ناموفق بود.', 'hirbod' ),
+			'adding' => __( 'در حال افزودن…', 'offlineops' ),
+			'failed' => __( 'افزودن به سبد ناموفق بود.', 'offlineops' ),
 		),
 	) );
 }
-add_action( 'wp_enqueue_scripts', 'hirbod_cart_drawer_assets', 20 );
+add_action( 'wp_enqueue_scripts', 'offlineops_cart_drawer_assets', 20 );
 
 /**
  * Load the classic-shop stylesheet only where Woo renders legacy templates.
@@ -160,7 +197,7 @@ add_action( 'wp_enqueue_scripts', 'hirbod_cart_drawer_assets', 20 );
  * Account, checkout and order pages are PHP templates outside the block
  * system, so theme.json cannot reach them and they need real CSS.
  */
-function hirbod_classic_shop_css(): void {
+function offlineops_classic_shop_css(): void {
 	if ( ! function_exists( 'is_woocommerce' ) ) {
 		return;
 	}
@@ -168,13 +205,54 @@ function hirbod_classic_shop_css(): void {
 		return;
 	}
 	wp_enqueue_style(
-		'hirbod-woo-classic',
-		HIRBOD_URI . '/assets/css/woo-classic.css',
-		array( 'hirbod-app' ),
-		HIRBOD_VERSION
+		'offlineops-woo-classic',
+		OFFLINEOPS_URI . '/assets/css/woo-classic.css',
+		array( 'offlineops-app' ),
+		OFFLINEOPS_VERSION
 	);
 }
-add_action( 'wp_enqueue_scripts', 'hirbod_classic_shop_css', 25 );
+add_action( 'wp_enqueue_scripts', 'offlineops_classic_shop_css', 25 );
+
+// Match WooCommerce's configured page ID, not its slug. Run after block
+// template resolution so saved Site Editor templates cannot replace the cart.
+add_filter( 'template_include', static function ( string $template ): string {
+	$cart_id = wc_get_page_id( 'cart' );
+		if ( $cart_id <= 0 || ! is_page( $cart_id ) || is_embed() || ! is_cart() ) {
+		return $template;
+	}
+	return locate_template( 'templates/page-cart.php' ) ?: $template;
+}, 99 );
+
+/** Set the batch size on the archive query that WooCommerce actually paginates. */
+function offlineops_category_page_size( WP_Query $query ): void {
+	if ( $query->is_main_query() && $query->is_tax( 'product_cat' ) ) {
+		$size = offlineops_setting_number( offlineops_option( 'category_page_size' ), 1, 48 );
+		$query->set( 'posts_per_page', '' === $size ? 4 : (int) $size );
+	}
+}
+add_action( 'woocommerce_product_query', 'offlineops_category_page_size' );
+
+/** Keep Woo's next URL intact so filters, sorting and pretty permalinks still work. */
+function offlineops_catalog_load_more( string $html, array $block, WP_Block $instance ): string {
+	$query = $instance->context['query'] ?? array();
+	if ( ! ( is_shop() || is_product_category() ) || empty( $query['inherit'] ) || empty( $query['isProductCollectionBlock'] ) ) {
+		return $html;
+	}
+	$tags = new WP_HTML_Tag_Processor( $html );
+	$next = $tags->next_tag( array( 'tag_name' => 'A', 'class_name' => 'wp-block-query-pagination-next' ) ) ? $tags->get_attribute( 'href' ) : '';
+
+	if ( $next ) {
+		wp_enqueue_script( 'offlineops-category-more', OFFLINEOPS_URI . '/assets/js/category-more.js', array(), OFFLINEOPS_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+	}
+	return sprintf(
+		'<div class="oo-category-more">%s<p class="screen-reader-text" role="status" data-loaded="%s" data-finished="%s" data-error="%s"></p></div>',
+		$next ? sprintf( '<a class="oo-category-more__link wp-element-button" href="%s">%s</a>', esc_url( $next ), esc_html__( 'نمایش محصولات بیشتر', 'offlineops' ) ) : '',
+		esc_attr__( 'محصولات بیشتری نمایش داده شد.', 'offlineops' ),
+		esc_attr__( 'همه محصولات نمایش داده شد.', 'offlineops' ),
+		esc_attr__( 'بارگذاری انجام نشد. دوباره تلاش کنید.', 'offlineops' )
+	);
+}
+add_filter( 'render_block_core/query-pagination', 'offlineops_catalog_load_more', 10, 3 );
 
 /* -------------------------------------------------------------------------
  * Labels and header behaviour
@@ -192,13 +270,13 @@ add_action( 'wp_enqueue_scripts', 'hirbod_classic_shop_css', 25 );
  * and use woocommerce/product-sale-badge, so they do not pass through this
  * filter at all; this covers any legacy loop that still does.
  */
-function hirbod_sale_flash( string $html, $post = null, $product = null ): string {
+function offlineops_sale_flash( string $html, $post = null, $product = null ): string {
 	if ( function_exists( 'is_product' ) && is_product() ) {
 		return '';
 	}
-	return '<span class="onsale">' . esc_html__( 'فروش ویژه', 'hirbod' ) . '</span>';
+	return '<span class="onsale">' . esc_html__( 'فروش ویژه', 'offlineops' ) . '</span>';
 }
-add_filter( 'woocommerce_sale_flash', 'hirbod_sale_flash', 10, 3 );
+add_filter( 'woocommerce_sale_flash', 'offlineops_sale_flash', 10, 3 );
 
 
 
@@ -211,7 +289,7 @@ add_filter( 'woocommerce_sale_flash', 'hirbod_sale_flash', 10, 3 );
  * holds whichever path builds the form — checkout, or the address editor
  * in My Account, which never goes through the checkout filter at all.
  */
-function hirbod_address_field_order( array $fields ): array {
+function offlineops_address_field_order( array $fields ): array {
 	// Province, then city, then street, then postcode — the order an
 	// Iranian address is given, and the order the dependent selects fill in.
 	$order = array(
@@ -233,6 +311,6 @@ function hirbod_address_field_order( array $fields ): array {
 	}
 	return $fields;
 }
-add_filter( 'woocommerce_billing_fields', 'hirbod_address_field_order', 9999 );
-add_filter( 'woocommerce_shipping_fields', 'hirbod_address_field_order', 9999 );
-add_filter( 'woocommerce_default_address_fields', 'hirbod_address_field_order', 9999 );
+add_filter( 'woocommerce_billing_fields', 'offlineops_address_field_order', 9999 );
+add_filter( 'woocommerce_shipping_fields', 'offlineops_address_field_order', 9999 );
+add_filter( 'woocommerce_default_address_fields', 'offlineops_address_field_order', 9999 );

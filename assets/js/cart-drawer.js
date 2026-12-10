@@ -68,7 +68,7 @@
 	}
 
 	function setBusy( $btn, busy ) {
-		$btn.toggleClass( 'hb-is-loading', busy )
+		$btn.toggleClass( 'oo-is-loading', busy )
 			.attr( 'aria-busy', busy ? 'true' : 'false' )
 			.prop( 'disabled', busy );
 	}
@@ -89,11 +89,11 @@
 	// The single product form, which Woo does not AJAX at all.
 	$( function () {
 		var $form = $( 'form.cart' ).not( '.grouped_form' );
-		if ( ! $form.length || typeof hirbodCart === 'undefined' ) {
+		if ( ! $form.length || typeof offlineopsCart === 'undefined' ) {
 			return;
 		}
 
-		$form.on( 'submit.hirbod', function ( e ) {
+		$form.on( 'submit.offlineops', function ( e ) {
 			var $f   = $( this ),
 				$btn = $f.find( '.single_add_to_cart_button' );
 
@@ -134,12 +134,12 @@
 			var previous = cartSignature();
 			setBusy( $btn, true );
 
-			$.post( hirbodCart.ajaxUrl, payload )
+			$.post( offlineopsCart.ajaxUrl, payload )
 				.done( function ( res ) {
 					if ( res && res.error ) {
 						// Let Woo render its own message rather than failing
 						// quietly. Unbind first so this cannot loop.
-						$f.off( 'submit.hirbod' );
+						$f.off( 'submit.offlineops' );
 						$f.trigger( 'submit' );
 						return;
 					}
@@ -153,7 +153,7 @@
 					} );
 				} )
 				.fail( function () {
-					$f.off( 'submit.hirbod' );
+					$f.off( 'submit.offlineops' );
 					$f.trigger( 'submit' );
 				} );
 		} );

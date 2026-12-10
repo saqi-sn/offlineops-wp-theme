@@ -15,10 +15,10 @@
 	var reduced = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
 	function initSlider( root ) {
-		var track = root.querySelector( '.hb-slider__track' ),
-			slides = Array.prototype.slice.call( root.querySelectorAll( '.hb-slider__slide' ) ),
-			dots   = Array.prototype.slice.call( root.querySelectorAll( '.hb-slider__dot' ) ),
-			arrows = Array.prototype.slice.call( root.querySelectorAll( '.hb-slider__arrow' ) );
+		var track = root.querySelector( '.oo-slider__track' ),
+			slides = Array.prototype.slice.call( root.querySelectorAll( '.oo-slider__slide' ) ),
+			dots   = Array.prototype.slice.call( root.querySelectorAll( '.oo-slider__dot' ) ),
+			arrows = Array.prototype.slice.call( root.querySelectorAll( '.oo-slider__arrow' ) );
 
 		if ( ! track || slides.length < 2 ) {
 			return;
@@ -142,5 +142,5 @@
 		paint();
 	}
 
-	document.querySelectorAll( '.hb-slider' ).forEach( initSlider );
+	document.querySelectorAll( '.oo-slider' ).forEach( initSlider );
 }() );

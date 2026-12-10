@@ -1,12 +1,12 @@
 /*
- * Hirbod — what theme.json cannot express.
+ * OfflineOps — what theme.json cannot express.
  * Design tokens stay in theme.json; this file holds motion and the few
  * components blocks don't cover. Logical properties throughout, so the
  * layout flips correctly if the site is ever set to RTL.
  */
 
 /* ---------- Scroll reveal ---------- */
-.hb-reveal,
+.oo-reveal,
 [data-reveal] {
 	opacity: 0;
 	transform: translateY(14px);
@@ -15,7 +15,7 @@
 		transform var(--wp--custom--transition--slow) var(--wp--custom--transition--ease);
 	will-change: opacity, transform;
 }
-.hb-reveal.is-visible,
+.oo-reveal.is-visible,
 [data-reveal].is-visible {
 	opacity: 1;
 	transform: none;
@@ -27,7 +27,7 @@
 
 /* Motion is decoration: strip it when asked, and never hide content. */
 @media (prefers-reduced-motion: reduce) {
-	.hb-reveal,
+	.oo-reveal,
 	[data-reveal] {
 		opacity: 1 !important;
 		transform: none !important;
@@ -37,13 +37,223 @@
 }
 
 /* ---------- Site chrome ---------- */
-.hb-logo img {
-	width: var(--hb-logo-width, 150px);
+.oo-chrome-inner {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: calc(var(--wp--style--global--wide-size) + 2 * var(--wp--custom--container--gutter));
+	margin-inline: auto;
+	padding-inline: var(--wp--custom--container--gutter);
+}
+
+.oo-header {
+	background: var(--wp--preset--color--base);
+	border-block-end: 1px solid var(--wp--preset--color--line);
+}
+
+.oo-header__inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: .75rem 1.5rem;
+	padding-block: var(--wp--preset--spacing--40);
+}
+
+.oo-logo, .oo-header__nav a, .oo-header__actions > a, .oo-footer a { color: inherit; }
+.oo-logo { font-weight: 700; text-decoration: none; }
+.oo-header__actions { display: flex; align-items: center; gap: .25rem; }
+.oo-header__actions > a {
+	display: inline-grid;
+	place-items: center;
+	min-inline-size: 44px;
+	min-block-size: 44px;
+	border-radius: var(--wp--custom--radius--md);
+}
+.oo-header__actions > a:hover { background: var(--wp--preset--color--surface); }
+.oo-header__toggle { display: none; }
+.oo-header__dialog:not([open]) { display: none; }
+.oo-chrome-menu { list-style: none; padding: 0; margin: 0; }
+.oo-header__nav > .oo-chrome-menu { display: flex; align-items: stretch; flex-wrap: wrap; gap: .25rem; }
+.oo-header__nav .menu-item-has-children { position: relative; }
+.oo-header__nav .sub-menu { list-style: none; margin: 0; }
+.oo-header__nav a {
+	display: block;
+	padding: .6rem .75rem;
+	border-radius: var(--wp--custom--radius--md);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+.oo-header__nav a:hover,
+.oo-header__nav a:focus-visible,
+.oo-header__nav a[aria-current="page"] { background: var(--wp--preset--color--surface); }
+.oo-header__disclosure { display: none; }
+
+@media (width > 760px) and (not (pointer: coarse)) {
+	.oo-header__nav .menu-item-has-children > a::after {
+		content: '';
+		display: inline-block;
+		inline-size: .4em;
+		block-size: .4em;
+		margin-inline-start: .6em;
+		margin-block-end: .15em;
+		border: solid currentColor;
+		border-width: 0 1.5px 1.5px 0;
+		transform: rotate(45deg);
+	}
+	.oo-header__nav .sub-menu {
+		position: absolute;
+		z-index: 20;
+		inset-block-start: 100%;
+		inset-inline-start: 0;
+		inline-size: max-content;
+		min-inline-size: 11rem;
+		max-inline-size: 16rem;
+		padding: .35rem;
+		border: 1px solid var(--wp--preset--color--line);
+		border-radius: var(--wp--custom--radius--md);
+		background: var(--wp--preset--color--base);
+		box-shadow: 0 12px 28px rgba(23, 22, 20, .12);
+		visibility: hidden;
+	}
+	.oo-header__nav .menu-item-has-children:not(.oo-submenu-dismissed):hover > .sub-menu,
+	.oo-header__nav .menu-item-has-children:not(.oo-submenu-dismissed):focus-within > .sub-menu { visibility: visible; }
+	.oo-header__nav .sub-menu .sub-menu { inset-block-start: 0; inset-inline-start: calc(100% - 1px); }
+	.oo-header__nav .oo-submenu-flip > .sub-menu { inset-inline: auto 0; }
+	.oo-header__nav .sub-menu .oo-submenu-flip > .sub-menu { inset-inline: auto calc(100% - 1px); }
+	.oo-header__nav .sub-menu .menu-item-has-children > a::after { transform: rotate(-45deg); }
+	.oo-header__nav .sub-menu .menu-item-has-children > a:dir(rtl)::after { transform: rotate(135deg); }
+}
+.oo-search:not([open]) { display: none; }
+.oo-search { position: fixed; inset: 0; box-sizing: border-box; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; margin: 0; padding: 8vh var(--wp--custom--container--gutter); border: 0; background: rgba(23, 22, 20, .48); }
+.oo-search::backdrop { background: transparent; }
+.oo-search__panel { position: relative; box-sizing: border-box; inline-size: min(100%, 960px); max-block-size: 84dvh; overflow: auto; margin-inline: auto; padding: clamp(1.25rem, 4vw, 2.5rem); background: var(--wp--preset--color--base); border-radius: var(--wp--custom--radius--lg); box-shadow: 0 24px 70px rgba(23, 22, 20, .22); }
+.oo-search__close { position: absolute; inset-block-start: 1rem; inset-inline-end: 1rem; inline-size: 2.5rem; block-size: 2.5rem; border: 0; background: var(--wp--preset--color--surface); border-radius: 50%; font-size: 1.5rem; cursor: pointer; }
+.oo-search__form label { display: block; margin-block-end: .75rem; padding-inline-end: 3rem; font-weight: 700; }
+.oo-search__input { box-sizing: border-box; inline-size: 100%; padding: .9rem 1rem; border: 1px solid var(--wp--preset--color--line); border-radius: var(--wp--custom--radius--md); background: var(--wp--preset--color--base); color: inherit; font: inherit; }
+.oo-search__input:focus { outline: 2px solid var(--wp--preset--color--accent); outline-offset: 2px; }
+.oo-search__results:not(:empty) { margin-block-start: 1rem; }
+.oo-search__hint { margin-block: 1rem 0; color: var(--wp--preset--color--muted); font-size: var(--wp--preset--font-size--sm); }
+.oo-search__all { margin-block-start: 1rem; cursor: pointer; }
+html:has(.oo-search[open]) { overflow: hidden; }
+.oo-search__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
+.oo-search__grid li.wc-block-product { min-inline-size: 0; }
+.oo-header__nav, .oo-footer { font-size: var(--wp--preset--font-size--sm); }
+
+.oo-footer {
+	background: var(--wp--preset--color--surface);
+	padding-block: var(--wp--preset--spacing--70) var(--wp--preset--spacing--50);
+}
+
+.oo-footer__columns { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1.5rem; }
+.oo-footer h2, .oo-footer h3 { margin-block: 0 1rem; }
+.oo-footer h3 { font-size: inherit; }
+.oo-footer li, .oo-footer address p { margin-block: 0 .4rem; overflow-wrap: anywhere; }
+.oo-footer address { font-style: normal; }
+.oo-footer__copy {
+	margin-block: 1.5rem 0;
+	padding-block-start: 1rem;
+	border-block-start: 1px solid var(--wp--preset--color--line);
+	color: var(--wp--preset--color--muted);
+	text-align: center;
+}
+.oo-enamad { display: inline-block; margin-block-start: .75rem; }
+.oo-enamad img { display: block; object-fit: contain; }
+
+@media (max-width: 760px), (pointer: coarse) {
+	.oo-header__inner { column-gap: .5rem; }
+	.oo-header__toggle:not([hidden]), .oo-header__close {
+		display: inline-grid;
+		place-items: center;
+		inline-size: 44px;
+		block-size: 44px;
+		margin-inline-start: auto;
+		padding: 0;
+		background: none;
+		border: 0;
+		color: inherit;
+		cursor: pointer;
+	}
+	.oo-header__toggle:not([hidden]) + .oo-header__nav { display: none; }
+	.oo-header__inner > .oo-header__nav { order: 1; flex-basis: 100%; }
+	.oo-header__nav > .oo-chrome-menu { flex-direction: column; align-items: stretch; }
+	.oo-header__nav .sub-menu { margin-inline-start: .8rem; padding-inline-start: .4rem; border-inline-start: 1px solid var(--wp--preset--color--line); }
+	.oo-header__nav a:has(+ .oo-header__disclosure) { padding-inline-end: 3.25rem; }
+	.oo-header__disclosure {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-end: 0;
+		display: grid;
+		place-items: center;
+		inline-size: 44px;
+		block-size: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--wp--custom--radius--md);
+		background: var(--wp--preset--color--surface);
+		color: inherit;
+		cursor: pointer;
+	}
+	.oo-header__disclosure::before {
+		content: '';
+		inline-size: .45rem;
+		block-size: .45rem;
+		border: solid currentColor;
+		border-width: 0 2px 2px 0;
+		transform: rotate(45deg);
+	}
+	.oo-header__disclosure[aria-expanded="true"]::before { transform: rotate(225deg); }
+	.oo-header__disclosure[aria-expanded="false"] + .sub-menu { display: none; }
+
+	.oo-header__dialog {
+		position: fixed;
+		inset: 0;
+		box-sizing: border-box;
+		inline-size: 100%;
+		block-size: 100%;
+		max-inline-size: none;
+		max-block-size: none;
+		margin: 0;
+		padding: var(--wp--preset--spacing--40) var(--wp--custom--container--gutter);
+		border: 0;
+		background: var(--wp--preset--color--base);
+		color: var(--wp--preset--color--contrast);
+		overscroll-behavior: contain;
+	}
+	.oo-header__close { display: grid; margin-block-end: var(--wp--preset--spacing--40); }
+	.oo-header__dialog .oo-header__nav { font-size: var(--wp--preset--font-size--lg); }
+	.oo-header__dialog .oo-chrome-menu > li { border-block-end: 1px solid var(--wp--preset--color--line); }
+	html:has(.oo-header__dialog[open]) { overflow: hidden; }
+
+	@media (prefers-reduced-motion: no-preference) {
+		.oo-header__dialog[open] { animation: oo-header-slide-in .25s ease-out; }
+	}
+}
+
+@media (max-width: 600px) {
+	.oo-search { padding: 1rem var(--wp--custom--container--gutter); }
+	.oo-search__panel { max-block-size: calc(100dvh - 2rem); margin-block: 0; padding: 1.25rem; }
+	.oo-search__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+	.oo-footer__columns { grid-template-columns: 1fr; }
+	.oo-footer__columns > :empty { display: none; }
+}
+
+.oo-header__dialog { --oo-header-slide-offset: -100%; }
+.oo-header__dialog:dir(rtl) { --oo-header-slide-offset: 100%; }
+@keyframes oo-header-slide-in {
+	from { transform: translateX(var(--oo-header-slide-offset)); }
+}
+
+@media (max-width: 380px) {
+	.oo-search__grid { grid-template-columns: 1fr; }
+}
+
+.oo-logo img {
+	width: var(--oo-logo-width, 150px);
 	height: auto;
 	display: block;
 }
 
-.hb-announce {
+.oo-announce {
 	background: var(--wp--preset--color--contrast);
 	color: var(--wp--preset--color--base);
 	text-align: center;
@@ -51,19 +261,290 @@
 	padding-block: .6rem;
 	padding-inline: var(--wp--custom--container--gutter);
 }
-.hb-announce a { color: inherit; text-decoration: underline; }
+.oo-announce a { color: inherit; text-decoration: underline; }
 
-/* ---------- Product cards ---------- */
+/* ---------- Product cards ----------
+ * One card, built once in patterns/product-card.php and used by every product
+ * listing. Deliberately no wishlist, compare or quick-view affordances.
+ *
+ * The card is a surface in its own right: white panel, soft border, the photo
+ * floating on it. Everything below the photo is one flex column so the price
+ * row can be pinned to the bottom and line up across a row of cards.
+ */
 .wc-block-product-template li.wc-block-product {
-	transition: transform var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
+	/* Declared on the card, not the button: custom properties inherit down, so
+	   a value set on .oo-card__cta is invisible to .oo-card__body above it. */
+	--oo-cta-h: 2.75rem;
+	position: relative;
+	/* Not inherited here, and it matters in the sliding rows: with content-box
+	   a flex-basis sets the content width and the card's own padding and
+	   border are added on top, so cards came out 23px wider than asked and
+	   4.3 across rendered as 4. */
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--20);
+	padding: var(--wp--preset--spacing--30);
+	background: var(--wp--preset--color--base);
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--lg);
+	/* Clips the button while it is parked below the body. */
+	overflow: hidden;
+	transition:
+		transform var(--wp--custom--transition--base) var(--wp--custom--transition--ease),
+		box-shadow var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
 }
+
 @media (hover: hover) {
 	.wc-block-product-template li.wc-block-product:hover {
 		transform: translateY(-3px);
+		box-shadow: 0 10px 28px rgba(23, 22, 20, .10);
 	}
 }
-.wc-block-components-product-image img {
+
+/* The photo panel. The image link anchors the badge on PHP-rendered cards.
+ * No background of its own: the photo sits on the card itself, so a cut-out
+ * product shot floats rather than sitting in a visible tray. A tint here plus
+ * the multiply below turned every product shot muddy. */
+.wc-block-product-template li.wc-block-product .wc-block-components-product-image {
+	position: relative;
+	margin: 0;
+	padding: var(--wp--preset--spacing--20);
 	border-radius: var(--wp--custom--radius--md);
+	overflow: hidden;
+}
+
+.oo-card__media > a {
+	position: relative;
+	display: block;
+	aspect-ratio: 1 / 1;
+}
+
+.wc-block-components-product-image img {
+	aspect-ratio: 1 / 1;
+	object-fit: contain;
+	inline-size: 100%;
+	border-radius: 0;
+	/* Collapses the white box around a cut-out shot into the card. Harmless
+	   on a photo that already fills its frame. */
+	mix-blend-mode: multiply;
+}
+
+.wc-block-product-template li.wc-block-product .oo-card__media > a > img {
+	display: block;
+	block-size: 100%;
+}
+
+/* Product status badges share the photo corner without hiding one another. */
+.oo-card__badges {
+	position: absolute;
+	inset-block-start: var(--wp--preset--spacing--20);
+	inset-inline: var(--wp--preset--spacing--20);
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: .25rem;
+	pointer-events: none;
+}
+.oo-card__badges .wc-block-components-product-sale-badge,
+.oo-card__stock-badge {
+	position: static;
+	margin: 0;
+	padding-block: .3rem;
+	padding-inline: .6rem;
+	font-size: var(--wp--preset--font-size--xs);
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--wp--preset--color--base);
+	background: var(--wp--preset--color--accent);
+	border: 0;
+	border-radius: var(--wp--custom--radius--pill);
+}
+.oo-card__stock-badge {
+	background: var(--wp--preset--color--contrast);
+}
+.oo-card__badges.is-out-of-stock .wc-block-components-product-sale-badge {
+	background: var(--wp--preset--color--muted);
+}
+
+/* The body holds everything under the photo and moves as one piece on hover.
+   It is the flex column now, so .oo-card__foot's margin-block-start:auto still
+   has a flex parent to push against. */
+.oo-card__body {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--20);
+	/* Breathing room over the title, and it doubles as the panel's own top
+	   edge once this box rides up over the photo. */
+	padding-block-start: var(--wp--preset--spacing--40);
+	/* Opaque so that when it rides up on hover it masks the lower part of the
+	   photo instead of letting the picture show through the text.
+	   position:relative here is only for that stacking — the button is a
+	   sibling, not a child, precisely so it anchors to the card rather than to
+	   this box, which moves. */
+	background: var(--wp--preset--color--base);
+}
+
+/* Title and rating share a line; the title takes the slack. */
+.oo-card__head {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--wp--preset--spacing--30);
+	margin-block-start: var(--wp--preset--spacing--20);
+}
+.oo-card__title {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	margin: 0;
+	font-weight: 700;
+	line-height: 1.5;
+}
+.oo-card__title a { text-decoration: none; color: inherit; }
+.oo-card__rating { flex: 0 0 auto; }
+
+.oo-card__cat {
+	margin: 0;
+	line-height: 1.6;
+}
+.oo-card__cat a { text-decoration: none; color: inherit; }
+
+/* Price and swatches share the last line. margin-top:auto pins the row to the
+   bottom so cards of differing title length still line their prices up.
+ *
+ * The row wraps rather than holding one line: in a two-up grid on a phone the
+ * card is ~137px wide, and "از ۵۸.۱۷۴.۰۰۰ تومان" alone is wider than that. Held
+ * on one line the swatches were pushed 46px outside the card and took the whole
+ * page into horizontal scroll. Wrapped, the swatches drop to their own line. */
+.oo-card__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--20);
+	margin-block-start: auto;
+	padding-block-start: var(--wp--preset--spacing--20);
+}
+
+.oo-card__foot .wc-block-components-product-price {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	color: var(--wp--preset--color--accent);
+	font-weight: 700;
+}
+.oo-card__foot .wc-block-components-product-price del { color: var(--wp--preset--color--muted); }
+
+.oo-card__swatches {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: .3rem;
+}
+
+.oo-card__swatch {
+	inline-size: 1rem;
+	block-size: 1rem;
+	border-radius: var(--oo-radius-circle, 50%);
+	background: var(--oo-swatch, transparent);
+	/* Inset ring rather than a border, so a white swatch stays visible on a
+	   white card without the dot changing size. */
+	box-shadow: inset 0 0 0 1px rgba(23, 22, 20, .18);
+}
+
+.oo-card__swatch-more {
+	font-size: var(--wp--preset--font-size--xs);
+	color: var(--wp--preset--color--muted);
+}
+
+/* The call to action.
+ *
+ * Base state is a plain in-flow button, always visible. That is what touch
+ * devices get: there is no hover there to reveal anything, and a button that
+ * only appears on a hover that can never happen is just a missing button.
+ *
+ * Only where a real pointer exists does it become the sliding panel below.
+ *
+ * Both selectors carry the extra classes on purpose. Woo ships
+ *   .wp-block-button.wc-block-components-product-button            { align-items: center }
+ *   .wp-block-button.wc-block-components-product-button .wp-block-button__link { width: auto }
+ * at specificity 0,2,0 and 0,3,0 — a plain .oo-card__cta rule loses to both, so
+ * the button kept hugging its text at 137px inside a 255px card.
+ */
+li.wc-block-product .oo-card__cta.wc-block-components-product-button {
+	display: flex;
+	align-items: stretch;
+	margin: 0;
+}
+
+li.wc-block-product .oo-card__cta.wc-block-components-product-button .wp-block-button__link {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 100%;
+	block-size: var(--oo-cta-h);
+	padding-block: 0;
+	border-radius: var(--wp--custom--radius--pill);
+}
+
+@media (max-width: 600px) {
+	li.wc-block-product .oo-card__cta.wc-block-components-product-button .wp-block-button__link {
+		font-size: 0.75rem;
+	}
+}
+
+/* Pointer devices: the button leaves the flow so it reserves no height — with
+ * it in flow the card had to keep a button-sized blank band under the photo at
+ * rest, which read as a layout bug rather than a waiting button.
+ *
+ * At rest it is parked below the card's clip. On hover the body slides up by
+ * exactly the button's height plus the gap, and the button slides into the
+ * space the body just vacated. The body is opaque, so riding up covers the
+ * lower part of the photo — the photo itself never moves.
+ */
+@media (hover: hover) {
+	li.wc-block-product .oo-card__cta.wc-block-components-product-button {
+		position: absolute;
+		inset-inline: var(--wp--preset--spacing--30);
+		inset-block-end: var(--wp--preset--spacing--30);
+		z-index: 2;
+		/* Its own height plus the bottom padding, because overflow clips at
+		   the padding box and padding hides nothing sitting inside it. */
+		transform: translateY(calc(100% + var(--wp--preset--spacing--30)));
+		transition: transform var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
+	}
+
+	.oo-card__body {
+		transition: transform var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
+	}
+
+	li.wc-block-product:hover .oo-card__body,
+	li.wc-block-product:focus-within .oo-card__body {
+		transform: translateY(calc(-1 * (var(--oo-cta-h) + var(--wp--preset--spacing--20))));
+	}
+
+	li.wc-block-product:hover .oo-card__cta.wc-block-components-product-button,
+	li.wc-block-product:focus-within .oo-card__cta.wc-block-components-product-button {
+		transform: none;
+	}
+}
+
+/* Woo appends a "View cart" link to the card after an AJAX add. The cart
+   drawer already opens on that same event, so the link is a second, quieter
+   route to a drawer the shopper is currently looking at — and it rendered as a
+   zero-width box hanging 16px outside the card. */
+.wc-block-product-template li.wc-block-product .added_to_cart {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wc-block-product-template li.wc-block-product,
+	.oo-card__body {
+		transition: none;
+	}
+	.wc-block-product-template li.wc-block-product:hover { transform: none; }
+
 }
 
 /* ---------- Accessibility ---------- */
@@ -155,47 +636,27 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
  * on-primary is computed from the brand colour's luminance, so a pale brand
  * colour still gets readable text.
  */
-.has-primary-background-color { color: var(--hb-on-primary); }
+.has-primary-background-color { color: var(--oo-on-primary); }
 
-/* ---------- Variation swatches ----------
- * Woo's <select> stays in the DOM and is only hidden once the swatch script
- * is running (.hb-has-swatches), so the page degrades to working dropdowns
- * if that script fails to load.
- */
-.hb-has-swatches .variations td.value { position: relative; }
+/* Woo still reads the select; only an initialized swatch group replaces it visually. */
+.woocommerce div.product form.cart .variations .oo-swatches + select[hidden],
+.variations .oo-swatches + select[hidden] { display: none; }
 
-/* Pin the hidden select to its container. Without an explicit inset an
-   absolutely positioned box keeps its static position, which under RTL landed
-   it outside the viewport and gave the whole page horizontal scroll. */
-.hb-has-swatches .variations select {
-	position: absolute !important;
-	inset-inline-start: 0;
-	inset-block-start: 0;
-	inline-size: 1px !important;
-	block-size: 1px !important;
-	margin: -1px !important;
-	padding: 0 !important;
-	border: 0 !important;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
-}
-
-.hb-swatches {
+.oo-swatches {
 	display: flex;
 	flex-wrap: wrap;
 	gap: .5rem;
 	align-items: center;
 }
 
-.hb-swatch {
-	--hb-sw-size: 2.5rem;
+.oo-swatch {
+	--oo-sw-size: 2.5rem;
 	position: relative;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-inline-size: var(--hb-sw-size);
-	block-size: var(--hb-sw-size);
+	min-inline-size: var(--oo-sw-size);
+	block-size: var(--oo-sw-size);
 	padding-inline: .75rem;
 	font-family: inherit;
 	font-size: var(--wp--preset--font-size--xs);
@@ -209,15 +670,15 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 		transform    var(--wp--custom--transition--fast) var(--wp--custom--transition--ease);
 }
 @media (hover: hover) {
-	.hb-swatch:hover:not(.is-unavailable) { border-color: var(--wp--preset--color--contrast); }
+	.oo-swatch:hover:not(.is-unavailable) { border-color: var(--wp--preset--color--contrast); }
 }
 
-.hb-swatch--color {
-	inline-size: var(--hb-sw-size);
+.oo-swatch--color {
+	inline-size: var(--oo-sw-size);
 	padding: 3px;
 	border-radius: var(--wp--custom--radius--pill);
 }
-.hb-swatch__chip {
+.oo-swatch__chip {
 	inline-size: 100%;
 	block-size: 100%;
 	border-radius: inherit;
@@ -225,18 +686,18 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	box-shadow: inset 0 0 0 1px rgba(23,22,20,.12);
 }
 
-.hb-swatch.is-selected {
+.oo-swatch.is-selected {
 	border-color: var(--wp--preset--color--primary);
 	box-shadow: 0 0 0 1px var(--wp--preset--color--primary);
 }
 
 /* Unavailable rather than hidden: a shopper should see that a combination
    exists but is not available with their current choice. */
-.hb-swatch.is-unavailable {
+.oo-swatch.is-unavailable {
 	opacity: .35;
 	cursor: not-allowed;
 }
-.hb-swatch.is-unavailable::after {
+.oo-swatch.is-unavailable::after {
 	content: "";
 	position: absolute;
 	inset-inline: 10%;
@@ -247,16 +708,16 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.hb-swatch { transition: none; }
+	.oo-swatch { transition: none; }
 }
 
 /* Stagger reveals among siblings. Delay is CSS rather than a data attribute
    because the block editor exposes className but not arbitrary attributes. */
-.wp-block-columns > .hb-reveal:nth-child(2) { transition-delay: 90ms; }
-.wp-block-columns > .hb-reveal:nth-child(3) { transition-delay: 180ms; }
-.wp-block-columns > .hb-reveal:nth-child(4) { transition-delay: 270ms; }
+.wp-block-columns > .oo-reveal:nth-child(2) { transition-delay: 90ms; }
+.wp-block-columns > .oo-reveal:nth-child(3) { transition-delay: 180ms; }
+.wp-block-columns > .oo-reveal:nth-child(4) { transition-delay: 270ms; }
 @media (prefers-reduced-motion: reduce) {
-	.wp-block-columns > .hb-reveal { transition-delay: 0s !important; }
+	.wp-block-columns > .oo-reveal { transition-delay: 0s !important; }
 }
 
 /* ---------- Product gallery, RTL containment ----------
@@ -271,7 +732,7 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	overflow: hidden;
 	max-inline-size: 100%;
 }
-.woocommerce-product-gallery__wrapper { max-inline-size: 100%; }
+
 .woocommerce-product-gallery img { max-inline-size: 100%; height: auto; }
 /* The zoom plugin injects an absolutely positioned clone at page scale. */
 .woocommerce-product-gallery img.zoomImg { max-inline-size: none; }
@@ -281,8 +742,8 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
  * Scroll-snap rather than transforms: native scrolling already handles RTL,
  * touch and keyboard, so there is no direction maths to get wrong.
  */
-.hb-slider { position: relative; }
-.hb-slider__track {
+.oo-slider { position: relative; }
+.oo-slider__track {
 	display: flex;
 	overflow-x: auto;
 	scroll-snap-type: x mandatory;
@@ -290,12 +751,12 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	-webkit-overflow-scrolling: touch;
 	overscroll-behavior-inline: contain;
 }
-.hb-slider__track::-webkit-scrollbar { display: none; }
+.oo-slider__track::-webkit-scrollbar { display: none; }
 
 /* Image and caption share one grid cell. Stacking them this way avoids
    absolute positioning and a negative z-index, which put the image behind
    an ancestor's background and left the slide blank. */
-.hb-slider__slide {
+.oo-slider__slide {
 	position: relative;
 	flex: 0 0 100%;
 	scroll-snap-align: start;
@@ -303,7 +764,7 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	grid-template-areas: "stack";
 	min-block-size: clamp(320px, 46vw, 560px);
 }
-.hb-slider__img {
+.oo-slider__img {
 	grid-area: stack;
 	inline-size: 100%;
 	block-size: 100%;
@@ -312,7 +773,7 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	   image height stretches short slides. */
 	min-block-size: 0;
 }
-.hb-slider__body {
+.oo-slider__body {
 	grid-area: stack;
 	display: flex;
 	align-items: center;
@@ -321,24 +782,24 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	/* Readable over any photograph without flattening the whole image. */
 	background: linear-gradient(to top, rgba(23,22,20,.45), rgba(23,22,20,.12));
 }
-.hb-slider__inner { max-inline-size: 38rem; text-align: center; color: #fff; }
-.hb-slider__title {
+.oo-slider__inner { max-inline-size: 38rem; text-align: center; color: #fff; }
+.oo-slider__title {
 	font-size: var(--wp--preset--font-size--3xl);
 	line-height: 1.3;
 	margin: 0;
 	text-shadow: 0 1px 18px rgba(0,0,0,.35);
 }
-.hb-slider__text {
+.oo-slider__text {
 	font-size: var(--wp--preset--font-size--lg);
 	margin-block-start: var(--wp--preset--spacing--30);
 	text-shadow: 0 1px 14px rgba(0,0,0,.35);
 }
-.hb-slider__cta {
+.oo-slider__cta {
 	display: inline-block;
 	margin-block-start: var(--wp--preset--spacing--40);
 	padding: .8rem 1.75rem;
 	background: var(--wp--preset--color--primary);
-	color: var(--hb-on-primary, #fff);
+	color: var(--oo-on-primary, #fff);
 	border-radius: var(--wp--custom--radius--md);
 	font-size: var(--wp--preset--font-size--sm);
 	font-weight: 550;
@@ -346,110 +807,90 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	text-shadow: none;
 }
 
-/* display:contents so the arrows and dots position against .hb-slider
-   itself rather than this wrapper — arrows at the sides, dots at the
-   bottom, instead of all four crowded into one cluster. */
-.hb-slider__nav { display: contents; }
-
-.hb-slider__arrow {
-	position: absolute;
-	inset-block-start: 50%;
-	transform: translateY(-50%);
-	inline-size: 2.75rem;
-	block-size: 2.75rem;
-	display: grid;
-	place-items: center;
-	border: 0;
-	border-radius: 50%;
-	background: rgba(255, 255, 255, .92);
-	box-shadow: 0 2px 10px rgba(23, 22, 20, .18);
-	cursor: pointer;
-	opacity: .85;
-	transition:
-		opacity var(--wp--custom--transition--fast) var(--wp--custom--transition--ease),
-		background var(--wp--custom--transition--fast) var(--wp--custom--transition--ease);
+.oo-slider__nav {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: .4rem;
+	padding-block: .25rem;
 }
-.hb-slider__arrow[data-dir="prev"] { inset-inline-start: var(--wp--custom--container--gutter); }
-.hb-slider__arrow[data-dir="next"] { inset-inline-end: var(--wp--custom--container--gutter); }
-@media (hover: hover) {
-	.hb-slider__arrow:hover { opacity: 1; background: #fff; }
-}
-.hb-slider__arrow:focus-visible { opacity: 1; background: #fff; }
 
-/* Physical borders plus an explicit RTL flip. Logical borders combined
-   with a rotation produced up/down chevrons once direction changed. */
-.hb-slider__arrow::before {
-	content: "";
-	inline-size: .56rem;
-	block-size: .56rem;
-	border-top: 2px solid #171614;
-	border-right: 2px solid #171614;
-	/* Nudge toward the point so the glyph looks optically centred. */
-	margin-inline-start: -.16rem;
-}
-.hb-slider__arrow[data-dir="next"]::before { transform: rotate(45deg); }
-.hb-slider__arrow[data-dir="prev"]::before { transform: rotate(-135deg); margin-inline: .16rem 0; }
-[dir="rtl"] .hb-slider__arrow[data-dir="next"]::before { transform: rotate(-135deg); margin-inline: .16rem 0; }
-[dir="rtl"] .hb-slider__arrow[data-dir="prev"]::before { transform: rotate(45deg); margin-inline: 0 .16rem; }
-
-.hb-slider__dots {
-	position: absolute;
-	inset-block-end: var(--wp--preset--spacing--40);
-	inset-inline: 0;
+.oo-slider__dots {
 	display: flex;
 	gap: .4rem;
 	align-items: center;
 	justify-content: center;
 }
-.hb-slider__dot {
+.oo-slider__dot {
 	inline-size: .5rem;
 	block-size: .5rem;
 	padding: 0;
 	border: 0;
-	border-radius: 50%;
-	background: rgba(255, 255, 255, .55);
-	box-shadow: 0 1px 3px rgba(23, 22, 20, .25);
+	border-radius: var(--oo-radius-circle, 50%);
+	background: var(--wp--preset--color--muted);
 	cursor: pointer;
 	transition: inline-size var(--wp--custom--transition--base) var(--wp--custom--transition--ease),
 	            background var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
 }
-.hb-slider__dot.is-active {
+.oo-slider__dot.is-active {
 	inline-size: 1.75rem;
 	border-radius: var(--wp--custom--radius--pill);
-	background: #fff;
+	background: var(--wp--preset--color--contrast);
 }
 
-@media (max-width: 600px) {
-	.hb-slider__arrow { inline-size: 2.25rem; block-size: 2.25rem; }
-}
-
-.hb-slider--empty {
+.oo-slider--empty {
 	padding: var(--wp--preset--spacing--60);
 	text-align: center;
 	background: var(--wp--preset--color--surface);
 	color: var(--wp--preset--color--muted);
 }
+@media (max-width: 600px) {
+	.oo-slider:not(.oo-slider--empty) { inline-size: calc(100% - 1rem); margin-inline: auto; }
+	/* Size the photo by its own aspect ratio. Long copy can grow the slide
+	   without cropping the artwork or clipping the button. */
+	.oo-slider__slide { min-inline-size: 0; min-block-size: 0; background: var(--wp--preset--color--contrast); }
+	.oo-slider__img { block-size: auto; align-self: center; object-fit: contain; }
+	.oo-slider__body { padding-block: var(--wp--preset--spacing--30); }
+	.oo-slider__title { font-size: var(--wp--preset--font-size--xl); }
+	.oo-slider__text { max-inline-size: 28rem; margin-block-start: var(--wp--preset--spacing--20); font-size: var(--wp--preset--font-size--sm); }
+	.oo-slider__cta { margin-block-start: var(--wp--preset--spacing--30); padding-block: .6rem; padding-inline: 1.2rem; }
+}
 @media (prefers-reduced-motion: reduce) {
-	.hb-slider__track { scroll-behavior: auto; }
-	.hb-slider__dot { transition: none; }
+	.oo-slider__track { scroll-behavior: auto; }
+	.oo-slider__dot { transition: none; }
 }
 
-/* ---------- Category tiles ----------
- * Circular, matching the reference. auto-fit rather than a fixed column
- * count so three categories centre instead of leaving two empty cells,
- * and ten still wrap sensibly.
- */
-.hb-cats {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(0, var(--hb-cat-size, 172px)));
-	justify-content: center;
-	gap: var(--wp--preset--spacing--50) var(--wp--preset--spacing--40);
+/* ---------- Category slider ---------- */
+.oo-categories { max-inline-size: 100%; }
+.oo-cats {
+	--oo-cat-cols: 3;
+	--oo-cat-gap: var(--wp--preset--spacing--40);
+	display: flex;
+	justify-content: safe center;
+	gap: var(--oo-cat-gap);
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	scroll-snap-type: inline proximity;
+	padding: .25rem .25rem .75rem;
 }
-@media (max-width: 600px) { .hb-cats { --hb-cat-size: 132px; } }
+.oo-cat {
+	flex: 0 0 calc((100% - (var(--oo-cat-cols) - 1) * var(--oo-cat-gap)) / var(--oo-cat-cols));
+	min-inline-size: 8rem;
+	scroll-snap-align: start;
+	display: block;
+	text-decoration: none;
+	color: inherit;
+}
+.oo-cat__media { max-inline-size: 172px; margin-inline: auto; }
+@media (min-width: 1024px) {
+	.oo-cats { --oo-cat-cols: 5; }
+}
+@media (max-width: 600px) {
+	.oo-cat { flex-basis: clamp(8rem, 38%, 10rem); }
+}
+.oo-cats:focus-visible { outline-offset: -.15rem; }
 
-.hb-cat { display: block; text-decoration: none; color: inherit; }
-
-.hb-cat__media {
+.oo-cat__media {
 	display: block;
 	position: relative;
 	aspect-ratio: 1 / 1;
@@ -458,7 +899,7 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	background: var(--wp--preset--color--surface-alt);
 	transition: box-shadow var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
 }
-.hb-cat__img {
+.oo-cat__img {
 	position: absolute;
 	inset: 0;
 	inline-size: 100%;
@@ -467,14 +908,14 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 	transition: transform var(--wp--custom--transition--slow) var(--wp--custom--transition--ease);
 }
 @media (hover: hover) {
-	.hb-cat:hover .hb-cat__media { box-shadow: 0 0 0 3px var(--wp--preset--color--primary); }
-	.hb-cat:hover .hb-cat__img { transform: scale(1.06); }
+	.oo-cat:hover .oo-cat__media { box-shadow: 0 0 0 3px var(--wp--preset--color--primary); }
+	.oo-cat:hover .oo-cat__img { transform: scale(1.06); }
 }
-.hb-cat__body { display: block; margin-block-start: var(--wp--preset--spacing--30); text-align: center; }
-.hb-cat__name { display: block; font-size: var(--wp--preset--font-size--sm); font-weight: 600; line-height: 1.6; }
-.hb-cat__count { display: block; margin-block-start: .1rem; font-size: var(--wp--preset--font-size--xs); color: var(--wp--preset--color--muted); }
+.oo-cat__body { display: block; margin-block-start: var(--wp--preset--spacing--30); text-align: center; }
+.oo-cat__name { display: block; font-size: var(--wp--preset--font-size--sm); font-weight: 600; line-height: 1.6; }
+.oo-cat__count { display: block; margin-block-start: .1rem; font-size: var(--wp--preset--font-size--xs); color: var(--wp--preset--color--muted); }
 @media (prefers-reduced-motion: reduce) {
-	.hb-cat__img, .hb-cat__media { transition: none; }
+	.oo-cat__img, .oo-cat__media { transition: none; }
 }
 
 /* ---------- Catalog sorting ----------
@@ -512,7 +953,7 @@ form.cart button[type="submit"] { flex: 1 1 12rem; }
 .woocommerce-ordering select option,
 .wp-block-woocommerce-catalog-sorting select option,
 .woocommerce select option,
-.hb-swatches + select option {
+.oo-swatches + select option {
 	font-family: var(--wp--preset--font-family--sans);
 	font-size: var(--wp--preset--font-size--sm);
 }
@@ -558,14 +999,14 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
  * Store API — so there is a real wait to cover. The button holds its width
  * while the label is hidden, otherwise the layout jumps as it swaps.
  */
-.single_add_to_cart_button.hb-is-loading,
-.wc-block-components-product-button .wc-block-components-product-button__button.hb-is-loading {
+.single_add_to_cart_button.oo-is-loading,
+.wc-block-components-product-button .wc-block-components-product-button__button.oo-is-loading {
 	position: relative;
 	color: transparent !important;
 	pointer-events: none;
 }
-.single_add_to_cart_button.hb-is-loading::after,
-.wc-block-components-product-button__button.hb-is-loading::after {
+.single_add_to_cart_button.oo-is-loading::after,
+.wc-block-components-product-button__button.oo-is-loading::after {
 	content: "";
 	position: absolute;
 	inset-block-start: 50%;
@@ -575,18 +1016,244 @@ body.woocommerce-checkout .wc-block-mini-cart__button {
 	margin-block-start: -.55rem;
 	margin-inline-start: -.55rem;
 	border: 2px solid currentColor;
-	border-top-color: var(--hb-on-primary, #fff);
+	border-top-color: var(--oo-on-primary, #fff);
 	border-radius: 50%;
 	/* currentColor is transparent above, so the ring reads as a single arc. */
-	border-inline-start-color: var(--hb-on-primary, #fff);
+	border-inline-start-color: var(--oo-on-primary, #fff);
 	opacity: .9;
-	animation: hb-spin .6s linear infinite;
+	animation: oo-spin .6s linear infinite;
 }
-@keyframes hb-spin { to { transform: rotate(360deg); } }
+@keyframes oo-spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-	.single_add_to_cart_button.hb-is-loading::after,
-	.wc-block-components-product-button__button.hb-is-loading::after {
+	.single_add_to_cart_button.oo-is-loading::after,
+	.wc-block-components-product-button__button.oo-is-loading::after {
 		animation-duration: 1.6s;
 	}
+}
+
+/* ---------- Shop filter sidebar ----------
+ * The filters only became visible once patterns stopped losing their block
+ * context (inc/pattern-context.php), so this is the first styling they get.
+ *
+ * Woo lays the price slider out as
+ *   grid-template-columns: auto 1fr auto
+ * with the min input in the first track and the max in the third. An `auto`
+ * track is sized by its content, and the content here is a Persian currency
+ * string — "۶۸.۴۴۰.۰۰۰ تومان" is sixteen glyphs. Each track resolved to 185px,
+ * so 393px of tracks sat inside a 240px column and the max input spilled out
+ * over the product grid. Same shape as Woo's float/percentage widths in a
+ * grid: an intrinsic width that never agreed to the track it was given.
+ *
+ * Clamping the tracks to minmax(0, 1fr) stops the overflow but leaves ~108px
+ * per input, which truncates the price — worse than useless on a filter. In
+ * the sidebar the pair is stacked instead, so each input gets the full width.
+ * Below the column breakpoint the sidebar is full width and Woo's own
+ * side-by-side layout is fine, so this is scoped to the width where it bites.
+ */
+.oo-filters .wc-block-product-filter-price-slider__content {
+	/* Belt and braces: an fr track floors at min-content without this, which
+	   is what let the inputs push the grid wider than its container. */
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.oo-filters .wc-block-product-filter-price-slider__content .text,
+.oo-filters .wc-block-product-filter-price-slider__content input {
+	min-inline-size: 0;
+	inline-size: 100%;
+	/* Woo leaves these at the UA default content-box, so the padding below
+	   would otherwise be added outside the 100% and overflow again. */
+	box-sizing: border-box;
+}
+
+@media (min-width: 782px) {
+	.oo-filters .wc-block-product-filter-price-slider__content {
+		grid-template-areas:
+			"price-slider"
+			"left-input"
+			"right-input";
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: var(--wp--preset--spacing--20);
+	}
+}
+
+/* Woo ships these as bare inputs; match the pill fields used at checkout.
+ *
+ * font-family: inherit is not cosmetic here. The digits in these fields are
+ * Latin in the HTML — nothing server-side converts them, and the price filter
+ * is no exception. They read as Persian everywhere else because the face is
+ * IRANYekanX *FaNum*, which maps the Latin digit glyphs to Persian ones. An
+ * unstyled input falls back to the UA font (Arial here), so it was the one
+ * place on the page showing "4.900.000" next to the catalogue's "۲۴.۲۲۵.۰۰۰".
+ */
+.oo-filters .wc-block-product-filter-price-slider__content input[type="text"] {
+	padding-block: .4rem;
+	padding-inline: .7rem;
+	font-family: inherit;
+	font-size: var(--wp--preset--font-size--xs);
+	color: var(--wp--preset--color--contrast);
+	background: var(--wp--preset--color--base);
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--pill);
+	text-align: center;
+}
+
+/* Separate one filter from the next without a divider on the last. */
+.oo-filters .wp-block-woocommerce-product-filter-price,
+.oo-filters .wp-block-woocommerce-product-filter-attribute,
+.oo-filters .wp-block-woocommerce-product-filter-status {
+	padding-block-end: var(--wp--preset--spacing--40);
+	border-block-end: 1px solid var(--wp--preset--color--line);
+}
+
+.oo-filters .wp-block-woocommerce-product-filter-status {
+	border-block-end: 0;
+}
+
+
+/* ---------- Feature row ----------
+ * Rendered by offlineops/features from Store Settings. auto-fit for the same
+ * reason as the category tiles: two features centre rather than leaving a
+ * third cell empty, and the row collapses to one column on a phone.
+ */
+.oo-features {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+	gap: var(--wp--preset--spacing--50) var(--wp--preset--spacing--40);
+}
+
+.oo-feature { text-align: center; }
+
+.oo-feature__icon {
+	display: block;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	margin-inline: auto;
+	margin-block-end: var(--wp--preset--spacing--30);
+	color: var(--wp--preset--color--primary);
+}
+
+.oo-feature__title {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--lg);
+	line-height: 1.45;
+}
+
+.oo-feature__text {
+	margin-block: var(--wp--preset--spacing--20) 0;
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--muted);
+}
+
+/* ---------- Product rows as sliders ----------
+ * The home page rows scroll sideways instead of wrapping. The track shows
+ * 4.3 cards on purpose: the fractional card is the affordance — a row of
+ * exactly four looks complete and nobody tries to scroll it.
+ *
+ * Native overflow scrolling, like the hero and the category tiles. Under RTL
+ * the browser already starts the track at the right and runs scrollLeft
+ * negative; anything doing its own sign maths gets this wrong, so the arrows
+ * in product-row.js scroll by a measured delta rather than an absolute offset.
+ *
+ * The arrows are a progressive enhancement injected by that script. Without
+ * JavaScript the row is still a perfectly good scroller — it just scrolls by
+ * swipe, trackpad, scrollbar and keyboard instead.
+ */
+.oo-row .wc-block-product-template {
+	--oo-row-n: 4.3;
+	--oo-row-gap: var(--wp--preset--spacing--40);
+
+	display: flex;
+	flex-wrap: nowrap;
+	gap: var(--oo-row-gap);
+	/* Woo's displayLayout emits a grid; this row is a flex track instead. */
+	grid-template-columns: none;
+	overflow-x: auto;
+	overscroll-behavior-inline: contain;
+	scroll-snap-type: x proximity;
+	/* Room for the card's hover lift and shadow, which would otherwise be
+	   clipped by the scroll container. */
+	padding-block: 4px 14px;
+	scrollbar-width: none;
+}
+
+.oo-row .wc-block-product-template::-webkit-scrollbar { display: none; }
+
+.oo-row .wc-block-product-template > li {
+	flex: 0 0 calc(
+		(100% - (var(--oo-row-n) - 1) * var(--oo-row-gap)) / var(--oo-row-n)
+	);
+	scroll-snap-align: start;
+	/* Woo sets a width on the grid child; in a flex track it fights the basis. */
+	inline-size: auto;
+	max-inline-size: none;
+}
+
+@media (max-width: 1100px) { .oo-row .wc-block-product-template { --oo-row-n: 3.3; } }
+@media (max-width: 782px)  { .oo-row .wc-block-product-template { --oo-row-n: 2.3; } }
+@media (max-width: 560px)  { .oo-row .wc-block-product-template { --oo-row-n: 1.4; } }
+
+.oo-category-more { text-align: center; }
+.oo-category-more:has(.oo-category-more__link) { margin-block-start: var(--wp--preset--spacing--60); }
+.oo-category-more__link[aria-disabled="true"] { cursor: wait; opacity: .7; }
+
+/* Compact rows keep the arrows together above the track. */
+.oo-row__nav {
+	display: flex;
+	gap: .4rem;
+	justify-content: flex-end;
+	margin-block-end: var(--wp--preset--spacing--30);
+}
+
+.oo-row__nav[hidden] { display: none; }
+.oo-row__nav:not([hidden]) + .wc-block-product-template { margin-block-start: 0; }
+
+@media (min-width: 1024px) {
+	.oo-row, .oo-categories { position: relative; }
+	.oo-row__nav {
+		position: absolute;
+		z-index: 1;
+		inset-block-start: 50%;
+		inset-inline: -2.25rem;
+		transform: translateY(-50%);
+		justify-content: space-between;
+		margin: 0;
+		pointer-events: none;
+	}
+	.alignfull > .oo-row__nav { inset-inline: .25rem; }
+	.oo-row__nav .oo-row__arrow { pointer-events: auto; }
+}
+
+.oo-row__arrow {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	padding: 0;
+	color: var(--wp--preset--color--contrast);
+	background: transparent;
+	border: 0;
+	border-radius: var(--wp--custom--radius--pill);
+	cursor: pointer;
+	transition: color var(--wp--custom--transition--fast) var(--wp--custom--transition--ease);
+}
+
+.oo-row__arrow svg { inline-size: .85rem; block-size: .85rem; }
+.oo-row__arrow[data-dir="prev"] svg,
+.oo-row__arrow[data-dir="next"]:dir(rtl) svg { transform: scaleX(-1); }
+.oo-row__arrow[data-dir="prev"]:dir(rtl) svg { transform: none; }
+
+@media (hover: hover) {
+	.oo-row__arrow:not(:disabled):hover {
+		color: var(--wp--preset--color--muted);
+	}
+}
+
+/* Disabled rather than hidden: the pair keeps its position, so the row does
+   not shift when you reach either end. */
+.oo-row__arrow:disabled { opacity: .35; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+	.oo-row__arrow { transition: none; }
 }

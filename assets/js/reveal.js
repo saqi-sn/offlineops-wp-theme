@@ -1,6 +1,6 @@
 /*
- * Scroll reveal. Adds .is-visible to .hb-reveal elements as they enter view.
- * .hb-reveal is the hook patterns use, because the block editor exposes a
+ * Scroll reveal. Adds .is-visible to .oo-reveal elements as they enter view.
+ * .oo-reveal is the hook patterns use, because the block editor exposes a
  * className field but not arbitrary data attributes.
  * No-ops entirely when the visitor prefers reduced motion, and reveals
  * everything up front if IntersectionObserver is unavailable, so content is
@@ -9,7 +9,7 @@
 ( function () {
 	'use strict';
 
-	var nodes = document.querySelectorAll( '.hb-reveal, [data-reveal]' );
+	var nodes = document.querySelectorAll( '.oo-reveal, [data-reveal]' );
 	if ( ! nodes.length ) {
 		return;
 	}
