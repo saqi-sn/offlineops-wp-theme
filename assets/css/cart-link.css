@@ -1,0 +1,350 @@
+/*
+ * Header cart link and its drawer.
+ *
+ * Tokens only, logical properties throughout, no letter-spacing on Persian.
+ */
+.oo-cartlink {
+	display: flex;
+	align-items: center;
+}
+
+.oo-cartlink__link {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--20);
+	padding-block: 0.35rem;
+	padding-inline: 0.25rem;
+	color: inherit;
+	text-decoration: none;
+	border-radius: var(--wp--custom--radius--md);
+}
+
+.oo-cartlink__icon {
+	display: inline-flex;
+	position: relative;
+}
+
+/* The count sits on the basket, the way it does on every shop people have
+   already used. */
+.oo-cartlink__badge {
+	position: absolute;
+	inset-block-start: -0.35rem;
+	inset-inline-end: -0.5rem;
+	min-inline-size: 1.15rem;
+	padding-inline: 0.25rem;
+	font-size: 0.7rem;
+	font-weight: 700;
+	line-height: 1.15rem;
+	text-align: center;
+	color: var(--wp--preset--color--base);
+	background: var(--wp--preset--color--primary);
+	border-radius: 999px;
+}
+
+/* Hidden rather than removed: the element stays in the DOM so the
+   Interactivity binding has something to write to when the first item lands. */
+.oo-cartlink__badge.is-empty {
+	visibility: hidden;
+}
+
+.oo-cartlink__total {
+	font-size: var(--wp--preset--font-size--xs);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+@media (max-width: 781px) {
+	.oo-cartlink__total {
+		display: none;
+	}
+}
+
+@media (hover: hover) {
+	.oo-cartlink__link:hover {
+		background: var(--wp--preset--color--surface);
+	}
+}
+
+/* ---------- Drawer ---------- */
+
+/* Kept in the DOM and hidden, rather than removed, so it can animate out and
+   so the server-rendered item list is already there on the first open.
+   visibility, not display: it takes the panel and the scrim out of the
+   accessibility tree and out of tab order while still allowing a transition. */
+.oo-cart-drawer {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	visibility: hidden;
+}
+
+.oo-cart-drawer.is-open {
+	visibility: visible;
+}
+
+/* The browser's own [hidden] rule is a bare element selector, so any display
+   declared on a class below outranks it — which left the subtotal and the
+   checkout button on screen under an empty cart. Restate it with enough
+   specificity to win, once, for everything the directives hide. */
+.oo-cart-drawer [hidden] {
+	display: none;
+}
+
+.oo-cart-drawer__scrim {
+	position: absolute;
+	inset: 0;
+	background: color-mix(in srgb, var(--wp--preset--color--contrast) 45%, transparent);
+	opacity: 0;
+	transition: opacity var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
+}
+
+.oo-cart-drawer.is-open .oo-cart-drawer__scrim {
+	opacity: 1;
+}
+
+.oo-cart-drawer__panel {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0;
+	display: flex;
+	flex-direction: column;
+	/* The border has to sit inside the width, or a full-bleed panel on a phone
+	   ends up a pixel wider than the screen. */
+	box-sizing: border-box;
+	inline-size: min(26rem, 100vw);
+	max-inline-size: 100%;
+	background: var(--wp--preset--color--base);
+	border-inline-start: 1px solid var(--wp--preset--color--line);
+	/* translate is physical, so the closed position is written per direction
+	   below rather than here. */
+	transition: translate var(--wp--custom--transition--base) var(--wp--custom--transition--ease);
+}
+
+/* Off-screen towards the edge the panel is pinned to. In RTL that edge is on
+   the left, so the sign flips. The open rule comes last on purpose: it ties
+   with the [dir] rule on specificity and has to win on order. */
+.oo-cart-drawer__panel            { translate: 100% 0; }
+[dir="rtl"] .oo-cart-drawer__panel { translate: -100% 0; }
+
+.oo-cart-drawer.is-open .oo-cart-drawer__panel {
+	translate: 0 0;
+}
+
+.oo-cart-drawer__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--30);
+	flex: 0 0 auto;
+	padding: var(--wp--preset--spacing--40);
+	border-block-end: 1px solid var(--wp--preset--color--line);
+}
+
+.oo-cart-drawer__title {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--md);
+	font-weight: 700;
+}
+
+.oo-cart-drawer__close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	padding: 0;
+	color: var(--wp--preset--color--contrast);
+	background: none;
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--md);
+	cursor: pointer;
+}
+
+.oo-cart-drawer__empty {
+	margin: 0;
+	padding: var(--wp--preset--spacing--50) var(--wp--preset--spacing--40);
+	color: var(--wp--preset--color--muted);
+	font-size: var(--wp--preset--font-size--sm);
+}
+
+/* ---------- Items ---------- */
+.oo-cart-drawer__items {
+	flex: 1 1 auto;
+	/* A flex item will not shrink below its content without this, so a long
+	   cart pushed the subtotal and the checkout button off the bottom of the
+	   panel instead of scrolling inside it. */
+	min-block-size: 0;
+	margin: 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+	/* Momentum scrolling inside the panel rather than the page behind it. */
+	overscroll-behavior: contain;
+}
+
+.oo-cart-drawer__item {
+	display: grid;
+	grid-template-columns: 4.5rem 1fr auto;
+	gap: var(--wp--preset--spacing--30);
+	align-items: start;
+	padding: var(--wp--preset--spacing--40);
+	border-block-end: 1px solid var(--wp--preset--color--line);
+}
+
+/* A change is in flight: dimmed, and its buttons are disabled in markup. */
+.oo-cart-drawer__item.is-busy {
+	opacity: 0.55;
+}
+
+.oo-cart-drawer__thumb {
+	display: block;
+	overflow: hidden;
+	border-radius: var(--wp--custom--radius--md);
+	background: var(--wp--preset--color--surface);
+}
+
+.oo-cart-drawer__thumb img {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	aspect-ratio: 1;
+	object-fit: cover;
+}
+
+.oo-cart-drawer__detail {
+	min-inline-size: 0;
+}
+
+.oo-cart-drawer__name {
+	display: block;
+	color: inherit;
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 600;
+	line-height: 1.5;
+	text-decoration: none;
+}
+
+.oo-cart-drawer__meta {
+	margin-block: 0.25rem 0;
+	color: var(--wp--preset--color--muted);
+	font-size: var(--wp--preset--font-size--xs);
+}
+
+.oo-cart-drawer__stepper {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	margin-block-start: var(--wp--preset--spacing--20);
+}
+
+.oo-cart-drawer__step {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	padding: 0;
+	color: var(--wp--preset--color--contrast);
+	font-size: var(--wp--preset--font-size--sm);
+	line-height: 1;
+	background: var(--wp--preset--color--surface);
+	border: 1px solid var(--wp--preset--color--line);
+	border-radius: var(--wp--custom--radius--sm);
+	cursor: pointer;
+}
+
+.oo-cart-drawer__step[disabled],
+.oo-cart-drawer__remove[disabled] {
+	cursor: default;
+	opacity: 0.5;
+}
+
+.oo-cart-drawer__qty {
+	min-inline-size: 1.75rem;
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 600;
+	text-align: center;
+}
+
+.oo-cart-drawer__remove {
+	margin-inline-start: auto;
+	padding: 0;
+	color: var(--wp--preset--color--muted);
+	font-size: var(--wp--preset--font-size--xs);
+	background: none;
+	border: 0;
+	cursor: pointer;
+	text-decoration: underline;
+}
+
+.oo-cart-drawer__price {
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+/* ---------- Footer ---------- */
+.oo-cart-drawer__foot {
+	display: grid;
+	flex: 0 0 auto;
+	gap: var(--wp--preset--spacing--30);
+	padding: var(--wp--preset--spacing--40);
+	border-block-start: 1px solid var(--wp--preset--color--line);
+	background: var(--wp--preset--color--base);
+}
+
+.oo-cart-drawer__subtotal {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--30);
+	font-size: var(--wp--preset--font-size--sm);
+}
+
+.oo-cart-drawer__subtotal strong {
+	font-size: var(--wp--preset--font-size--md);
+}
+
+.oo-cart-drawer__button {
+	padding-block: 0.7rem;
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 600;
+	text-align: center;
+	text-decoration: none;
+	border-radius: var(--wp--custom--radius--md);
+}
+
+.oo-cart-drawer__button.is-primary {
+	color: var(--wp--preset--color--base);
+	background: var(--wp--preset--color--primary);
+}
+
+.oo-cart-drawer__button.is-secondary {
+	color: var(--wp--preset--color--contrast);
+	background: var(--wp--preset--color--surface);
+	border: 1px solid var(--wp--preset--color--line);
+}
+
+@media (hover: hover) {
+	.oo-cart-drawer__button.is-primary:hover {
+		background: var(--wp--preset--color--primary-dark);
+	}
+
+	.oo-cart-drawer__close:hover,
+	.oo-cart-drawer__step:hover:not([disabled]) {
+		background: var(--wp--preset--color--surface-alt);
+	}
+}
+
+/* The page behind the drawer must not scroll with it. */
+.oo-drawer-open {
+	overflow: hidden;
+}
+
+/* Motion is decoration: strip it when asked, and never hide content. */
+@media (prefers-reduced-motion: reduce) {
+	.oo-cart-drawer__scrim,
+	.oo-cart-drawer__panel {
+		transition: none !important;
+	}
+}
