@@ -143,6 +143,7 @@ add_filter( 'render_block_woocommerce/product-collection', static function ( str
 }, 10, 2 );
 
 function offlineops_render_slider( array $attrs = array() ): string {
+	static $hero_preloaded = false;
 	$slides = offlineops_slides();
 
 	// Only show the empty state to someone who can configure slides.
@@ -200,7 +201,8 @@ function offlineops_render_slider( array $attrs = array() ): string {
 		);
 
 		if ( $slide['image'] ) {
-			$out .= wp_get_attachment_image(
+			$is_hero = 0 === $i && is_front_page() && ! $hero_preloaded;
+			$image   = wp_get_attachment_image(
 				$slide['image'],
 				'full',
 				false,
@@ -209,13 +211,35 @@ function offlineops_render_slider( array $attrs = array() ): string {
 					// The first slide is above the fold on the home page;
 					// lazy-loading it would delay LCP.
 					'loading'       => 0 === $i ? 'eager' : 'lazy',
-					'fetchpriority' => 0 === $i && is_front_page() ? 'high' : false,
+					'fetchpriority' => $is_hero ? 'high' : false,
 					// Match the theme's wide layout, gutters and mobile slider inset.
 					'sizes'         => '(max-width: 600px) calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem) - 1rem), min(1240px, calc(100vw - 2 * clamp(1rem, 4vw, 2.5rem)))',
 					'decoding'      => 'async',
 					'alt'           => $slide['title'],
 				)
 			);
+			$out .= $image;
+
+			// Block templates render before wp_head(). Use the rendered image's
+			// candidates so the preload doesn't fetch a different size.
+			if ( $is_hero && $image && ! did_action( 'wp_head' ) ) {
+				$tag = new WP_HTML_Tag_Processor( $image );
+				if ( $tag->next_tag( 'IMG' ) && $tag->get_attribute( 'src' ) ) {
+					$preload = array( 'as' => 'image', 'fetchpriority' => 'high' );
+					$srcset  = $tag->get_attribute( 'srcset' );
+					if ( $srcset ) {
+						$preload['imagesrcset'] = $srcset;
+						$preload['imagesizes']  = $tag->get_attribute( 'sizes' );
+					} else {
+						$preload['href'] = $tag->get_attribute( 'src' );
+					}
+					add_filter( 'wp_preload_resources', static function ( array $resources ) use ( $preload ): array {
+						$resources[] = $preload;
+						return $resources;
+					} );
+					$hero_preloaded = true;
+				}
+			}
 		}
 
 		if ( $slide['title'] || $slide['text'] || $slide['cta'] ) {
